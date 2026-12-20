@@ -58,6 +58,7 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
   .layout{gap:24px}
   .panel{padding:22px 24px 20px}
   .panel h2{font-size:clamp(23px,2.4vw,31px)}
+  .stage-strip{margin-bottom:14px}
   .progress{margin:10px 0 18px}
   .hint{margin-bottom:14px}
   .mode-options .option{min-height:60px;padding:10px 12px}
@@ -75,6 +76,7 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
   .layout{gap:18px}
   .panel{padding:19px 16px 17px}
   .panel h2{font-size:clamp(23px,6.6vw,29px)}
+  .stage-strip{margin-bottom:14px}
   .progress{margin:9px 0 16px}
   .hint{font-size:13px;margin-bottom:12px}
   .mode-options .option{min-height:58px}
@@ -1405,6 +1407,8 @@ function sidebar(index = null) {
   ).join('');
 }
 function render(focus = false) {
+  const intro = document.getElementById('intro');
+  if (intro) intro.hidden = screen !== 'mode';
   layout.classList.toggle('finished',screen === 'final');
   if (screen === 'mode') renderMode();
   else if (screen === 'question') renderQuestion();
