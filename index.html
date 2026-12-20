@@ -1324,17 +1324,23 @@ const VKIntegration = (() => {
 
   function errorSummary(error) {
     if (!error) return '';
-    const fields = ['code', 'error_code', 'error_type', 'name', 'message', 'description'];
     const parts = [];
-    for (const field of fields) {
-      const value = error[field];
-      if (typeof value === 'string' || typeof value === 'number') {
-        const normalized = String(value).replace(/[\r\n\t]+/g, ' ').trim();
-        if (normalized && !parts.includes(normalized)) parts.push(normalized);
+    const appendFields = (source, fields) => {
+      if (!source || typeof source !== 'object') return;
+      for (const field of fields) {
+        const value = source[field];
+        if (typeof value === 'string' || typeof value === 'number') {
+          const normalized = String(value).replace(/[\r\n\t]+/g, ' ').trim();
+          if (normalized && !parts.includes(normalized)) parts.push(normalized);
+        }
       }
-    }
+    };
+    appendFields(error, ['code', 'error_type', 'error_code', 'error_reason', 'error_msg', 'error_description', 'name', 'message', 'description']);
+    appendFields(error.error_data, ['error_code', 'error_reason', 'error_msg', 'error_description']);
+    appendFields(error.data?.error_data, ['error_code', 'error_reason', 'error_msg', 'error_description']);
+    appendFields(error.detail?.data?.error_data, ['error_code', 'error_reason', 'error_msg', 'error_description']);
     if (!parts.length && typeof error === 'string') parts.push(error.replace(/[\r\n\t]+/g, ' ').trim());
-    return parts.join(' | ').slice(0, 320);
+    return parts.join(' | ').slice(0, 480);
   }
 
   async function share(text) {
