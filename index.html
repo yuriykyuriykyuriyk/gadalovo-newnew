@@ -30,6 +30,8 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
 .spread-card:hover{border-color:var(--gold)}.mini-art{width:100%;max-width:170px}.mini-art svg,.modal-card-art svg{width:100%;display:block}
 .spread-card .card-index{font-size:10px;letter-spacing:1px}.spread-card strong{font:normal clamp(15px,2.4vw,25px) var(--serif);overflow-wrap:anywhere}
 .modal-card-art{width:130px;margin:14px auto}.result-copy{line-height:1.65}
+.share-fallback{display:block;width:100%;min-height:120px;max-height:32vh;margin:12px 0;padding:12px;border:1px solid #594566;border-radius:12px;background:#1a1524;color:var(--text);font:14px/1.5 var(--sans);resize:vertical}
+.share-fallback-copy{width:100%;margin-top:4px}
 @media(min-width:621px) and (max-width:850px){.preview-slot{gap:4px;padding:5px;font-size:11px}.preview-slot>span{width:18px;height:18px}.spread-preview{gap:4px}.stage-strip span{font-size:10px;padding:4px 6px}}
 @media(max-width:620px){.spread-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.finished .panel{padding:20px 16px}.spread-preview{max-width:300px}.stage-strip{gap:4px}.stage-strip span{padding:4px 6px;font-size:10px}}
 .sound-toggle{border:1px solid #594566;white-space:nowrap}.sound-toggle>span:first-child{color:var(--gold);font-size:17px}.sound-toggle[aria-pressed=true]{color:var(--gold);background:#34263b;border-color:#967653}
@@ -1286,7 +1288,7 @@ const VKIntegration = (() => {
       try {
         const bridge = await initialize();
         if (bridge && (typeof bridge.supports !== 'function' || bridge.supports('VKWebAppShowWallPostBox'))) {
-          return await bridge.send('VKWebAppShowWallPostBox', { message: `${text}\n\n${url}` });
+          return { shared: true, result: await bridge.send('VKWebAppShowWallPostBox', { message: `${text}\n\n${url}` }) };
         }
         bridgeError = new Error('VK wall post sharing is unavailable on this platform');
       } catch (error) {
@@ -1296,18 +1298,21 @@ const VKIntegration = (() => {
     }
     if (navigator.share) {
       try {
-        return await navigator.share({ title: 'Gadalovo', text, url: /^https?:$/.test(window.location.protocol) ? url : undefined });
+        return { shared: true, result: await navigator.share({ title: 'Gadalovo', text, url: /^https?:$/.test(window.location.protocol) ? url : undefined }) };
       } catch (error) {
         if (error?.name === 'AbortError') throw error;
       }
     }
     const shareText = /^https?:$/.test(window.location.protocol) ? `${text}\n\n${url}` : text;
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(shareText);
-      return { copied: true, bridgeUnavailable: Boolean(bridgeError) };
+      try {
+        await navigator.clipboard.writeText(shareText);
+        return { copied: true, bridgeUnavailable: Boolean(bridgeError) };
+      } catch (error) {
+        bridgeError ||= error;
+      }
     }
-    window.prompt('Copy your reading', shareText);
-    return { copied: true, bridgeUnavailable: Boolean(bridgeError) };
+    return { copied: false, manualCopy: true, text: shareText, bridgeUnavailable: Boolean(bridgeError) };
   }
 
   return { isVKLaunch, historyMode, ready, initialize, readHistory, saveHistory, share };
@@ -1390,6 +1395,37 @@ function modalOpen(title,html) {
   document.getElementById('modal-title').textContent = title;
   modalBody.innerHTML = html;
   if (!modal.open) modal.showModal();
+}
+function showManualShare(text) {
+  const copyInstruction = language === 'en'
+    ? 'VK could not open the post composer. Copy the text below and paste it into your post.'
+    : 'ВК не открыл окно публикации. Скопируй текст ниже и вставь его в пост.';
+  const copyLabel = language === 'en' ? 'Copy text' : 'Скопировать текст';
+  const copiedLabel = language === 'en' ? 'Text copied. Paste it into your post.' : 'Текст скопирован. Вставь его в пост.';
+  const manualLabel = language === 'en'
+    ? 'Automatic copying is unavailable. Select the text above and copy it manually.'
+    : 'Автоматически скопировать не удалось. Выдели текст выше и скопируй вручную.';
+  const textLabel = language === 'en' ? 'Reading text' : 'Текст расклада';
+  modalOpen(t('Поделиться раскладом'),
+    '<p class="modal-copy">'+copyInstruction+'</p>'+ 
+    '<textarea class="share-fallback" id="share-fallback-text" readonly aria-label="'+textLabel+'"></textarea>'+ 
+    '<button class="primary share-fallback-copy" id="copy-share-fallback">'+copyLabel+'</button>'+ 
+    '<p class="hint" id="share-fallback-status" aria-live="polite"></p>');
+  const field = document.getElementById('share-fallback-text');
+  const status = document.getElementById('share-fallback-status');
+  field.value = text;
+  document.getElementById('copy-share-fallback').onclick = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+      await navigator.clipboard.writeText(text);
+      status.textContent = copiedLabel;
+    } catch {
+      field.focus();
+      field.select();
+      field.setSelectionRange(0,field.value.length);
+      status.textContent = manualLabel;
+    }
+  };
 }
 function stageStrip() {
   return '<div class="stage-strip">' + activeStages.map((s,i) =>
@@ -1500,13 +1536,17 @@ function renderFinal() {
     const shareText=heading+'\n'+results.map((r,i)=>I18n.stageName(i,language)+': '+cardName(r.index)).join('\n');
     try {
       const outcome=await vkIntegration.share(shareText);
-      if (outcome?.copied) modalOpen(t('Поделиться раскладом'),'<p class="modal-copy">'+t('Текст расклада скопирован. Его можно вставить в публикацию.')+'</p>');
+      if (outcome?.shared) return;
+      if (outcome?.copied) {
+        modalOpen(t('Поделиться раскладом'),'<p class="modal-copy">'+t('Текст расклада скопирован. Его можно вставить в публикацию.')+'</p>');
+      } else {
+        showManualShare(outcome?.text || shareText);
+      }
     } catch (error) {
       if (error?.name==='AbortError') return;
-      modalOpen(t('Поделиться раскладом'),'<p class="modal-copy">'+t('Не удалось открыть окно публикации. Попробуй ещё раз.')+'</p>');
+      showManualShare(shareText);
     }
-  };
-}
+  };}
 document.getElementById('about').onclick = () => {
   const historyCopy = vkIntegration.historyMode === 'server'
     ? t('В VK завершённые расклады сохраняются в истории, привязанной к вашему аккаунту. Публикация результата открывает редактор записи, где можно проверить текст перед отправкой.')
