@@ -90,6 +90,44 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
    technology. They are not interactive controls and need no browser box. */
 .panel h2:focus{outline:none}
 
+
+/* Keep the reading note and credits reachable in VK's compact desktop frame. */
+.brand-details{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.brand-tagline{display:none}
+.credits-nav{display:none}
+@media(min-width:851px){
+  .brand-details{gap:2px}
+  .brand-tagline{display:inline-flex;align-items:center;max-width:245px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font:10px/1.2 var(--sans);letter-spacing:.1px}
+  .brand-tagline>span:first-child{color:var(--gold);margin-right:4px}
+  .brand-tagline>span:last-child{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .credits-nav{display:inline-block}
+  .nav-inner nav{gap:7px}
+  .nav-link{padding-left:10px;padding-right:10px;font-size:13px}
+}
+
+/* The six-choice keyboard question needs less vertical space in VK Games on PC. */
+@media(min-width:851px) and (max-height:820px){
+  .shell{padding-top:14px;padding-bottom:8px}
+  .layout{gap:20px;align-items:start}
+  .panel.many-options{padding:16px 18px 14px}
+  .panel.many-options .stage-strip{gap:4px;margin-bottom:9px}
+  .panel.many-options .stage-strip span{font-size:10px;padding:4px 7px}
+  .panel.many-options .progress{margin:7px 0 11px}
+  .panel.many-options h2{font-size:clamp(22px,2.1vw,27px);line-height:1.15;margin-bottom:5px}
+  .panel.many-options .hint{font-size:13px;line-height:1.35;margin-bottom:10px}
+  .panel.many-options .options{gap:6px}
+  .panel.many-options .option{min-height:42px;padding:6px 9px;gap:8px}
+  .panel.many-options .option-tag{width:24px;height:24px;font-size:13px}
+  .panel.many-options .option-text{font-size:13px;line-height:1.25}
+  .panel.many-options .radio{width:14px;height:14px}
+  .panel.many-options .actions{margin-top:12px;padding-top:10px}
+  .panel.many-options .back{padding:7px 0}
+  .panel.many-options .primary{padding:10px 15px;font-size:14px}
+  .card-stage{max-width:260px}
+  .art-caption{margin-top:10px}
+  footer{margin-top:10px}
+}
+
 </style>
   <meta name="gadalovo-history-api" content="disabled">
 </head>
@@ -99,11 +137,12 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
     <div class="nav-inner">
       <a class="brand" href="#" id="brand" aria-label="Гадалово, на главную">
         <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18"/><path d="M21 3 25 16 39 21 25 25 21 39 17 25 3 21 17 16Z"/><circle cx="21" cy="21" r="5"/></svg>
-        <span data-i18n="brand">Гадалово</span>
+        <span class="brand-details"><span data-i18n="brand">Гадалово</span><small class="brand-tagline"><span aria-hidden="true">✦</span> <span id="brand-tagline"></span></small></span>
       </a>
       <nav aria-label="Навигация" id="main-nav">
         <button class="nav-link sound-toggle" id="sound-toggle" aria-pressed="true"><span aria-hidden="true">♪</span> <span id="sound-label">Выключить звук</span></button>
         <button class="nav-link" id="about">О раскладе</button>
+        <button class="nav-link credits-nav" id="credits-nav"></button>
         <button class="nav-link history-link" id="history"><span aria-hidden="true">◷</span> <span data-i18n="history">История</span></button>
       </nav>
     </div>
@@ -1346,6 +1385,8 @@ function applyShellLanguage() {
   document.getElementById('spread-preview').setAttribute('aria-label',t('Позиции расклада'));
   document.getElementById('footer-copy').textContent=t('Развлекательный расклад для саморефлексии');
   document.getElementById('credits').textContent=t('Звук и авторы');
+  document.getElementById('brand-tagline').textContent=document.getElementById('footer-copy').textContent;
+  document.getElementById('credits-nav').textContent=document.getElementById('credits').textContent;
   document.getElementById('close').setAttribute('aria-label',t('Закрыть'));
   document.getElementById('language-switch').setAttribute('aria-label',t('Язык'));
   document.getElementById('language-ru').setAttribute('aria-label',t('Русский'));
@@ -1445,6 +1486,7 @@ function sidebar(index = null) {
 function render(focus = false) {
   const intro = document.getElementById('intro');
   if (intro) intro.hidden = screen !== 'mode';
+  panel.classList.remove('many-options');
   layout.classList.toggle('finished',screen === 'final');
   if (screen === 'mode') renderMode();
   else if (screen === 'question') renderQuestion();
@@ -1467,6 +1509,7 @@ function renderMode() {
 function renderQuestion() {
   sidebar();
   const s = activeStages[stage], q = s.questions[question];
+  panel.classList.toggle('many-options',q[2].length === 6);
   const selected = answers[stage][question];
   panel.innerHTML = stageStrip() +
     '<div class="step-row"><span class="step-label">'+t('Вопрос').toUpperCase()+' '+String(question+1).padStart(2,'0')+'</span><span>'+(question+1)+' '+t('из')+' '+s.questions.length+'</span></div>'+
@@ -1559,7 +1602,7 @@ document.getElementById('about').onclick = () => {
     '<p class="modal-copy">'+t('Это развлекательный тест для саморефлексии. Соответствия придуманы для игры и не являются научной оценкой личности или прогнозом.')+'</p>'+
     (vkIntegration.isVKLaunch ? '<p class="modal-copy">'+historyCopy+'</p>' : ''));
 };
-document.getElementById('credits').onclick = () => {
+const openCredits = () => {
   const volumes=Soundscape.getVolumes();
   modalOpen(t('Звук и авторы'),
     '<div class="audio-settings"><label>'+t('Музыка')+' <input type="range" min="0" max="100" value="'+Math.round(volumes.music*100)+'" data-volume="music"></label>'+
@@ -1570,6 +1613,8 @@ document.getElementById('credits').onclick = () => {
     '<details class="license-details"><summary>'+t('Уведомление MIT')+'</summary><pre>MIT License\n\nCopyright (c) 2026 foleykit contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre></details></div>');
   modalBody.querySelectorAll('[data-volume]').forEach(input => input.oninput = () => Soundscape.setVolume(input.dataset.volume,Number(input.value)/100));
 };
+document.getElementById('credits').onclick = openCredits;
+document.getElementById('credits-nav').onclick = openCredits;
 function renderHistory(entries,notice='') {
   modalBody.innerHTML = (notice ? '<p class="hint">'+notice+'</p>' : '') + (entries.length ? entries.map((r,i) =>
     '<div class="history-item"><div>'+makeSpread(r.answers,r.mode || 'detailed').map(x => cardName(x.index)).join(' · ')+
