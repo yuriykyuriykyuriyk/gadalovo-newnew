@@ -31,7 +31,7 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
 .spread-card .card-index{font-size:10px;letter-spacing:1px}.spread-card strong{font:normal clamp(15px,2.4vw,25px) var(--serif);overflow-wrap:anywhere}
 .modal-card-art{width:130px;margin:14px auto}.result-copy{line-height:1.65}
 .share-fallback{display:block;width:100%;min-height:120px;max-height:32vh;margin:12px 0;padding:12px;border:1px solid #594566;border-radius:12px;background:#1a1524;color:var(--text);font:14px/1.5 var(--sans);resize:vertical}
-.share-fallback-copy{width:100%;margin-top:4px}
+.share-fallback-copy{width:100%;margin-top:4px}.share-debug{margin-top:10px;color:var(--muted);font-size:12px}.share-debug summary{cursor:pointer}.share-debug code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;color:#e8e1ef}
 @media(min-width:621px) and (max-width:850px){.preview-slot{gap:4px;padding:5px;font-size:11px}.preview-slot>span{width:18px;height:18px}.spread-preview{gap:4px}.stage-strip span{font-size:10px;padding:4px 6px}}
 @media(max-width:620px){.spread-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.finished .panel{padding:20px 16px}.spread-preview{max-width:300px}.stage-strip{gap:4px}.stage-strip span{padding:4px 6px;font-size:10px}}
 .sound-toggle{border:1px solid #594566;white-space:nowrap}.sound-toggle>span:first-child{color:var(--gold);font-size:17px}.sound-toggle[aria-pressed=true]{color:var(--gold);background:#34263b;border-color:#967653}
@@ -1322,6 +1322,21 @@ const VKIntegration = (() => {
     });
   }
 
+  function errorSummary(error) {
+    if (!error) return '';
+    const fields = ['code', 'error_code', 'error_type', 'name', 'message', 'description'];
+    const parts = [];
+    for (const field of fields) {
+      const value = error[field];
+      if (typeof value === 'string' || typeof value === 'number') {
+        const normalized = String(value).replace(/[\r\n\t]+/g, ' ').trim();
+        if (normalized && !parts.includes(normalized)) parts.push(normalized);
+      }
+    }
+    if (!parts.length && typeof error === 'string') parts.push(error.replace(/[\r\n\t]+/g, ' ').trim());
+    return parts.join(' | ').slice(0, 320);
+  }
+
   async function share(text) {
     const url = appUrl();
     let bridgeError;
@@ -1335,6 +1350,7 @@ const VKIntegration = (() => {
       } catch (error) {
         if (error?.name === 'AbortError') throw error;
         bridgeError = error;
+        console.warn('[Gadalovo] VK wall-post request was rejected', error);
       }
     }
     if (navigator.share) {
@@ -1348,12 +1364,12 @@ const VKIntegration = (() => {
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(shareText);
-        return { copied: true, bridgeUnavailable: Boolean(bridgeError) };
+        return { copied: true, bridgeUnavailable: Boolean(bridgeError), bridgeError: errorSummary(bridgeError) };
       } catch (error) {
         bridgeError ||= error;
       }
     }
-    return { copied: false, manualCopy: true, text: shareText, bridgeUnavailable: Boolean(bridgeError) };
+    return { copied: false, manualCopy: true, text: shareText, bridgeUnavailable: Boolean(bridgeError), bridgeError: errorSummary(bridgeError) };
   }
 
   return { isVKLaunch, historyMode, ready, initialize, readHistory, saveHistory, share };
@@ -1439,7 +1455,15 @@ function modalOpen(title,html) {
   modalBody.innerHTML = html;
   if (!modal.open) modal.showModal();
 }
-function showManualShare(text) {
+function escapeShareDetail(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function shareDiagnosticMarkup(diagnostic) {
+  if (!diagnostic) return '';
+  const label = language === 'en' ? 'VK technical response' : 'Технический ответ VK';
+  return '<details class="share-debug"><summary>'+label+'</summary><code>'+escapeShareDetail(diagnostic)+'</code></details>';
+}
+function showManualShare(text, diagnostic = '') {
   const copyInstruction = language === 'en'
     ? 'VK could not open the post composer. Copy the text below and paste it into your post.'
     : 'ВК не открыл окно публикации. Скопируй текст ниже и вставь его в пост.';
@@ -1453,7 +1477,7 @@ function showManualShare(text) {
     '<p class="modal-copy">'+copyInstruction+'</p>'+ 
     '<textarea class="share-fallback" id="share-fallback-text" readonly aria-label="'+textLabel+'"></textarea>'+ 
     '<button class="primary share-fallback-copy" id="copy-share-fallback">'+copyLabel+'</button>'+ 
-    '<p class="hint" id="share-fallback-status" aria-live="polite"></p>');
+    '<p class="hint" id="share-fallback-status" aria-live="polite"></p>'+shareDiagnosticMarkup(diagnostic));
   const field = document.getElementById('share-fallback-text');
   const status = document.getElementById('share-fallback-status');
   field.value = text;
@@ -1583,13 +1607,13 @@ function renderFinal() {
       const outcome=await vkIntegration.share(shareText);
       if (outcome?.shared) return;
       if (outcome?.copied) {
-        modalOpen(t('Поделиться раскладом'),'<p class="modal-copy">'+t('Текст расклада скопирован. Его можно вставить в публикацию.')+'</p>');
+        modalOpen(t('Поделиться раскладом'),'<p class="modal-copy">'+t('Текст расклада скопирован. Его можно вставить в публикацию.')+'</p>'+shareDiagnosticMarkup(outcome?.bridgeError || ''));
       } else {
-        showManualShare(outcome?.text || shareText);
+        showManualShare(outcome?.text || shareText, outcome?.bridgeError || '');
       }
     } catch (error) {
       if (error?.name==='AbortError') return;
-      showManualShare(shareText);
+      showManualShare(shareText, error?.message || '');
     }
   };}
 document.getElementById('about').onclick = () => {
