@@ -144,13 +144,17 @@ body{min-width:0;min-height:100vh}
 .audio-icon[aria-pressed=false] .mute-mark{display:block}
 #music-toggle[aria-pressed=false]::after{content:'';position:absolute;width:20px;height:1.5px;background:currentColor;transform:rotate(-45deg)}
 #music-toggle{position:relative}
+.audio-icon.waiting{position:relative}
+.audio-icon.waiting::after{content:'▶';position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:13px;height:13px;border:1px solid #171321;border-radius:50%;background:#d8b27b;color:#231a28;font:7px/1 Arial,sans-serif}
+.sound-status:not(:empty){position:static;transform:none;z-index:auto;display:inline-block;max-width:130px;padding:0;border:0;border-radius:0;background:transparent;color:var(--muted);font-size:10px;line-height:1.2}
 footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;padding:12px 0 4px;border-top:1px solid var(--line);text-align:left}
 .footer-note{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .language-switch{position:static;left:auto;bottom:auto;z-index:auto;box-shadow:none;flex:none}
+.language-switch button{padding:6px 8px;font-size:11px}
 .brand-tagline,.credits-nav{display:none!important}
 @media(min-width:621px){
  .nav-inner{height:auto;min-height:60px;padding:10px 22px;gap:12px}
- .nav-inner nav{gap:7px;flex-wrap:wrap;justify-content:flex-end}
+ .nav-inner nav{min-width:0;gap:7px;flex-wrap:wrap;justify-content:flex-end}
  .shell{width:100%;max-width:1000px;padding:20px 22px 14px}
  .intro{margin-bottom:20px}
  .intro h1{font-size:clamp(35px,5vw,56px);margin:7px 0 6px}
@@ -171,7 +175,64 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 @media(max-width:620px){
  .audio-icon{width:34px;height:34px;padding:7px}
  footer{justify-content:flex-start}
- .language-switch{left:auto;bottom:auto}
+ .language-switch{position:fixed;left:10px;bottom:10px;z-index:6;box-shadow:0 6px 24px #08051070}
+ .sound-status:not(:empty){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(max-width:480px){
+ .nav-inner nav{flex-wrap:wrap;row-gap:5px}
+ .audio-toggles{gap:4px}
+ .language-switch{padding:3px}
+ .language-switch button{padding:6px 7px;font-size:10px}
+}
+/* VK Games keeps a fixed bar over the bottom of its desktop iframe. Fit the
+   opening and question screens into its short viewport and move language
+   controls to the header so the first view needs no inner-frame scrolling. */
+@media(min-width:621px) and (max-height:760px){
+ .nav-inner{min-height:52px;padding-top:5px;padding-bottom:5px}
+ .brand{gap:8px;font-size:22px}
+ .brand svg{width:31px;height:31px}
+ .nav-inner nav{gap:5px}
+ .nav-link{padding:7px 8px;font-size:12px}
+ .audio-icon{width:32px;height:32px;padding:6px}
+ .shell{padding:10px 18px 6px}
+ .intro{margin-bottom:10px}
+ .intro h1{font-size:clamp(30px,3.8vw,40px);margin:2px 0 3px;letter-spacing:-1.6px}
+ .eyebrow{font-size:9px;letter-spacing:2px}
+ .intro p{font-size:12px;line-height:1.35}
+ .layout{gap:14px;align-items:start}
+ .panel{padding:14px 16px 12px;border-radius:16px}
+ .panel h2{font-size:clamp(22px,2.4vw,27px);line-height:1.15;margin-bottom:5px}
+ .hint{font-size:12px;line-height:1.35;margin-bottom:10px}
+ .mode-options{gap:6px}
+ .mode-options .option{min-height:46px;padding:7px 10px;gap:9px}
+ .mode-options .option-text{font-size:14px;line-height:1.25}
+ .mode-options small{font-size:11px}
+ .layout.scenario-screen .mode-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .layout.scenario-screen .mode-options .option{min-height:42px;padding:6px 8px}
+ .layout.scenario-screen .mode-options .option-text{font-size:13px}
+ .layout.mode-screen .spread-preview{display:none}
+ .layout.mode-screen .card-stage{max-width:clamp(112px,21vh,150px)}
+ .layout.mode-screen .art-caption{margin-top:5px;font-size:8px}
+ .layout:not(.mode-screen) .card-stage{max-width:clamp(112px,21vh,150px)}
+ .layout:not(.mode-screen) .art-caption{margin-top:6px;font-size:8px}
+ .spread-preview{gap:5px;margin-top:8px}
+ .preview-slot{padding:5px;gap:5px;font-size:10px;line-height:1.15}
+ .preview-slot>span{width:19px;height:19px;font-size:11px}
+ .preview-slot small{font-size:9px;margin-top:1px}
+ .panel.many-options{padding:13px 15px 11px}
+ .panel.many-options .stage-strip{gap:4px;margin-bottom:8px}
+ .panel.many-options .stage-strip span{font-size:9px;padding:4px 6px;letter-spacing:1px}
+ .panel.many-options .progress{margin:6px 0 9px}
+ .panel.many-options h2{font-size:clamp(20px,2.2vw,25px);margin-bottom:4px}
+ .panel.many-options .hint{font-size:11px;margin-bottom:7px}
+ .panel.many-options .options{gap:5px}
+ .panel.many-options .option{min-height:37px;padding:5px 8px;gap:7px}
+ .panel.many-options .option-tag{width:22px;height:22px;font-size:12px}
+ .panel.many-options .option-text{font-size:12px;line-height:1.2}
+ .panel.many-options .radio{width:13px;height:13px}
+ .panel.many-options .actions{margin-top:8px;padding-top:7px}
+ .panel.many-options .primary{padding:8px 12px;font-size:13px}
+ footer{margin-top:7px;padding-top:7px}
 }
 dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 .evidence h4{font:normal 17px/1.3 var(--serif);color:var(--gold);margin:16px 0 4px}
@@ -208,6 +269,11 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:a
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/><path class="mute-mark" d="M4 20 20 4"/></svg>
           </button>
         </div>
+        <span class="sound-status" id="sound-status" role="status" aria-live="polite"></span>
+        <div class="language-switch" role="group" aria-label="Язык" id="language-switch">
+          <button id="language-ru" type="button" aria-label="Русский" aria-pressed="true"><span aria-hidden="true">🇷🇺</span> RU</button>
+          <button id="language-en" type="button" aria-label="Английский" aria-pressed="false"><span aria-hidden="true">🇬🇧</span> EN</button>
+        </div>
         <button class="nav-link" id="about">О раскладе</button>
         <button class="nav-link credits-nav" id="credits-nav"></button>
         <button class="nav-link history-link" id="history"><span aria-hidden="true">◷</span> <span data-i18n="history">История</span></button>
@@ -228,12 +294,8 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:a
         <div id="spread-preview" class="spread-preview" aria-label="Позиции расклада"></div>
       </aside>
     </div>
-    <footer>  <div class="language-switch" role="group" aria-label="Язык" id="language-switch">
-    <button id="language-ru" type="button" aria-label="Русский" aria-pressed="true"><span aria-hidden="true">🇷🇺</span> RU</button>
-    <button id="language-en" type="button" aria-label="Английский" aria-pressed="false"><span aria-hidden="true">🇬🇧</span> EN</button>
-  </div><div class="footer-note"><span>✦</span> <span id="footer-copy">Развлекательный расклад для саморефлексии</span> <button class="credits-link" id="credits">Авторы</button></div></footer>
+    <footer><div class="footer-note"><span>✦</span> <span id="footer-copy">Развлекательный расклад для саморефлексии</span> <button class="credits-link" id="credits">Авторы</button></div></footer>
   </main>
-  <div class="sound-status" id="sound-status" role="status" aria-live="polite"></div>
 
   <dialog id="modal"><div class="dialog-head"><h2 id="modal-title"></h2><button id="close" aria-label="Закрыть">×</button></div><div id="modal-body"></div></dialog>
 <script>
@@ -606,7 +668,7 @@ const SCENARIOS = [
 ].map(s=>({...s,rows:s.rows.map(pair=>pair.map(row=>row.split('|')))}));
 const EXTRA = [
   [
-    ['Что ты проверяешь первым в выбранной ситуации?|Возможность действовать|Реакцию других|Доступные сведения|Запас времени и сил|What next year could bring|What has worked before','What do you check first in this situation?|Whether you can act|How others might respond|The available information|Your time and energy|What next year could bring|What has worked before'],
+    ['Что ты проверяешь первым в выбранной ситуации?|Возможность действовать|Реакцию других|Доступные сведения|Запас времени и сил|Короткий эксперимент|Прежний опыт','What do you check first in this situation?|Whether you can act|How others might respond|The available information|Your time and energy|A short experiment|What has worked before'],
     ['Что чаще задаёт твой подход?|Инициатива|Взаимопонимание|Логика|Устойчивость','What most often guides your approach?|Initiative|Mutual understanding|Logic|Stability'],
     ['Если приходится менять план, что ты сохраняешь?|Цель действия|Контакт с людьми|Главный критерий|Рабочий распорядок','If you have to change the plan, what do you keep?|The aim|Contact with others|The main criterion|A workable routine'],
     ['Как выглядит достаточная ясность?|Можно сделать пробный шаг|Все услышаны|Известны ключевые факты|Понятна доступная нагрузка','What does enough clarity look like?|A trial step is possible|Everyone has been heard|The key facts are known|The manageable workload is clear']
@@ -1552,7 +1614,7 @@ const AUDIO_ASSETS = {"music":"UklGRlyJXgBXQVZFZm10IBAAAAABAAIAIlYAAIhYAQAEABAAZ
 <script>
 // Embedded audio. Browser autoplay policies may delay playback until a user gesture.
 const Soundscape=(()=>{
- let context=null,decoded=null,loop=null,loopGain=null,enabled=false,lastHover=0,starting=null;
+ let context=null,decoded=null,loop=null,loopGain=null,enabled=true,lastHover=0,starting=null;
  const effects=new Set(), channels={music:true,effects:true};
  let volumes={music:0.28,effects:0.32};
  try {
@@ -1607,10 +1669,17 @@ const Soundscape=(()=>{
   return enable();
  }
  function effect(kind){
-  if(!enabled||!channels.effects||!context||context.state!=='running'||!decoded)return;
+  if(!enabled||!channels.effects||!context)return;
   if(kind==='hover'){const now=performance.now();if(now-lastHover<100)return;lastHover=now;}
-  decoded.then(buffers=>{
-   if(!enabled||!channels.effects||context.state!=='running')return;
+  // The first click can arrive before resume() has changed a suspended context
+  // to running. Request resume while the click is still being handled, then
+  // play the queued effect once both the context and its decoded buffer are ready.
+  let resumed;
+  try{resumed=context.state==='running'?Promise.resolve(true):context.resume().then(()=>true,()=>false);}
+  catch{return;}
+  const buffersReady=decoded||prepare();
+  Promise.all([resumed,buffersReady]).then(([ready,buffers])=>{
+   if(!ready||!enabled||!channels.effects||context.state!=='running')return;
    const source=context.createBufferSource(),gain=context.createGain();
    source.buffer=buffers[kind==='advance'?'select':kind];
    if(kind==='advance')source.playbackRate.value=0.68;
@@ -1636,22 +1705,29 @@ const Soundscape=(()=>{
 
 const audioButtons={music:document.getElementById('music-toggle'),effects:document.getElementById('effects-toggle')};
 const soundStatus=document.getElementById('sound-status');
-let audioStatus='';
+let audioStatus='waiting';
 const audioLabels={
  music:[['Выключить музыку','Включить музыку'],['Turn music off','Turn music on']],
  effects:[['Выключить звуковые эффекты','Включить звуковые эффекты'],['Turn sound effects off','Turn sound effects on']]
 };
 function refreshSoundLanguage(){
- const channels=Soundscape.getChannels(),en=document.documentElement.lang==='en'?1:0;
+ const channels=Soundscape.getChannels(),en=document.documentElement.lang==='en'?1:0,running=Soundscape.isRunning();
  for(const kind of ['music','effects']){
-  const b=audioButtons[kind],label=audioLabels[kind][en][channels[kind]?0:1];
+  const b=audioButtons[kind],pending=channels[kind]&&!running;
+  const label=pending
+   ?(en?(kind==='music'?'Music is on. Click to start playback':'Sound effects are on. Click to start playback'):(kind==='music'?'Музыка включена. Нажми, чтобы запустить':'Звуковые эффекты включены. Нажми, чтобы запустить'))
+   :audioLabels[kind][en][channels[kind]?0:1];
+  b.classList.toggle('waiting',pending);
   b.setAttribute('aria-pressed',String(channels[kind]));b.setAttribute('aria-label',label);b.title=label;
  }
- soundStatus.textContent=audioStatus?(en?'Playback may wait for a click or tap.':'Воспроизведение может начаться после нажатия или касания.'):'';
+ soundStatus.textContent=audioStatus==='waiting'
+  ?(en?'Click or tap to start music and sound.':'Нажми или коснись экрана, чтобы запустить музыку и звук.')
+  :audioStatus==='loading'?(en?'Starting audio…':'Запускаю звук…'):'';
 }
-function startAudio(){
- if(!Soundscape.isEnabled())return;
- Soundscape.enable().then(r=>{audioStatus=!r;refreshSoundLanguage();}).catch(()=>{audioStatus=true;refreshSoundLanguage();});
+function startAudio(fromGesture=false){
+ if(!Soundscape.isEnabled()){audioStatus='';refreshSoundLanguage();return;}
+ audioStatus=fromGesture?'loading':'waiting';refreshSoundLanguage();
+ Soundscape.enable().then(r=>{audioStatus=r?'':'waiting';refreshSoundLanguage();}).catch(()=>{audioStatus='waiting';refreshSoundLanguage();});
 }
 for(const kind of ['music','effects']){
  let wanted=true;
@@ -1659,18 +1735,23 @@ for(const kind of ['music','effects']){
  // Restore without changing the other channel. A blocked resume is harmless.
  if(!wanted)Soundscape.setChannel(kind,false).catch(()=>{});
  audioButtons[kind].addEventListener('click',()=>{
-  const next=!Soundscape.getChannels()[kind];
+  const current=Soundscape.getChannels()[kind];
+  // A requested-on channel with a suspended context is waiting for the first
+  // gesture. Use this click to activate it instead of silently turning it off.
+  if(current&&!Soundscape.isRunning()){startAudio(true);return;}
+  const next=!current;
   try{localStorage.setItem('gadalovo.audio.'+kind+'.v2',String(next));}catch{}
-  audioStatus='';Soundscape.setChannel(kind,next).then(()=>refreshSoundLanguage()).catch(()=>{audioStatus=true;refreshSoundLanguage();});
+  audioStatus=next?'loading':'';
+  Soundscape.setChannel(kind,next).then(r=>{audioStatus=next&&!r?'waiting':'';refreshSoundLanguage();}).catch(()=>{audioStatus='waiting';refreshSoundLanguage();});
   refreshSoundLanguage();
  });
 }
 refreshSoundLanguage();
-startAudio();
+startAudio(false);
 // Some browsers leave resume() pending until a gesture.
-setTimeout(()=>{if(Soundscape.isEnabled()&&!Soundscape.isRunning()){audioStatus=true;refreshSoundLanguage();}},700);
-document.addEventListener('pointerdown',()=>{if(!Soundscape.isRunning())startAudio();},true);
-document.addEventListener('keydown',()=>{if(!Soundscape.isRunning())startAudio();},true);
+setTimeout(()=>{if(Soundscape.isEnabled()&&!Soundscape.isRunning()){audioStatus='waiting';refreshSoundLanguage();}},700);
+document.addEventListener('pointerdown',()=>{if(!Soundscape.isRunning())startAudio(true);},true);
+document.addEventListener('keydown',()=>{if(!Soundscape.isRunning())startAudio(true);},true);
 function optionFrom(target){return target instanceof Element?target.closest('[data-option], [data-mode], [data-scenario]'):null;}
 document.addEventListener('pointerover',event=>{
  const option=optionFrom(event.target);
@@ -1992,6 +2073,8 @@ function render(focus = false) {
   const intro = document.getElementById('intro');
   if (intro) intro.hidden = screen !== 'mode';
   panel.classList.remove('many-options');
+  layout.classList.toggle('mode-screen',screen === 'mode');
+  layout.classList.toggle('scenario-screen',screen === 'scenario');
   layout.classList.toggle('finished',screen === 'final');
   layout.classList.toggle('revealing',screen === 'reveal');
   if (screen === 'mode') renderMode();
