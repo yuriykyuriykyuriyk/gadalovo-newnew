@@ -2,6 +2,14 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <script>
+    // The host controls the outer iframe. Bound the desktop game surface inside it.
+    try {
+      const platform=new URLSearchParams(location.search).get('vk_platform') || '';
+      if (window.self!==window.top || /^desktop/i.test(platform))
+        document.documentElement.dataset.gameFrame='embedded';
+    } catch { document.documentElement.dataset.gameFrame='embedded'; }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171321">
   <meta name="referrer" content="no-referrer">
@@ -235,6 +243,85 @@ html[data-appearance=illustrated] .primary{box-shadow:0 3px 14px #c28d4930}
 .card-reveal .illustrated-card,.mobile-reveal-art .illustrated-card{animation:reveal-card .45s ease-out both}
 @media(prefers-reduced-motion:reduce){.card-reveal .illustrated-card,.mobile-reveal-art .illustrated-card{animation:none}}
 
+/* The host owns the outer VK frame. Scroll the game surface inside it on desktop. */
+.game-scroll{min-width:0}
+[hidden]{display:none!important}
+.sound-status:not(:empty){
+ position:relative;inset:auto;transform:none;max-width:none;z-index:auto;
+ display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+ padding:7px 12px;border:0;border-bottom:1px solid #695373;border-radius:0;font-size:13px;
+}
+#enable-audio,.inspect-card,.viewer-controls button{
+ color:var(--gold);background:#34263b;border:1px solid #80634f;border-radius:9px;padding:7px 12px;
+}
+.inspect-card{margin:8px 0;font-size:13px}
+@media(min-width:761px){
+ html[data-game-frame=embedded]{height:100%;overflow:hidden}
+ html[data-game-frame=embedded] body{
+  height:100%;height:min(100dvh,620px);min-height:0;
+  display:flex;flex-direction:column;overflow:hidden;
+ }
+ html[data-game-frame=embedded] .topbar,
+ html[data-game-frame=embedded] .sound-status{flex:none}
+ html[data-game-frame=embedded] .game-scroll{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:contain;scrollbar-color:#80638c #211a2d;scrollbar-width:thin;
+ }
+ html[data-game-frame=embedded] .shell{padding-top:14px;padding-bottom:18px}
+ html[data-game-frame=embedded] .intro{margin-bottom:14px}
+ html[data-game-frame=embedded] .intro h1{font-size:clamp(34px,4.2vw,52px)}
+ html[data-game-frame=embedded] .card-stage{max-width:min(100%,245px)}
+ html[data-game-frame=embedded] .nav-inner{min-height:52px;padding-top:6px;padding-bottom:6px}
+}
+.illustrated-card{padding:10.7% 7% 10%;grid-template-rows:5% minmax(0,1fr) 4%;gap:2%;border:0;border-radius:5%;box-shadow:none;background:linear-gradient(145deg,#44304a,#1a2938)}
+.illustrated-card::after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:url('./assets/card-frame.svg') center / 100% 100% no-repeat;
+}
+.illustrated-title,.illustrated-foot{position:relative;z-index:1}
+.mobile-reveal-art{border:0;background:none;color:var(--gold);padding:0}
+@media(max-width:620px){
+ .mobile-reveal-art{width:min(235px,70%);margin:14px auto;animation:none}
+}
+#card-viewer{
+ width:min(760px,calc(100% - 20px));max-width:calc(100% - 20px);
+ max-height:calc(100dvh - 20px);padding:12px;overflow:hidden;
+}
+.viewer-toolbar,.viewer-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.viewer-toolbar h2{margin:0;font:normal clamp(20px,4vw,30px) var(--serif)}
+#viewer-close{background:none;border:0;color:var(--text);font-size:28px;line-height:1;padding:6px}
+.viewer-scroll{
+ overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 130px);
+ padding:8px;touch-action:pan-x pan-y pinch-zoom;
+}
+.viewer-art{width:min(100%,440px);margin:0 auto}
+.viewer-art.zoomed{width:min(700px,150%);max-width:none}
+.viewer-art>svg{display:block;width:100%;height:auto}
+.viewer-controls{justify-content:center;padding-top:8px}
+.viewer-controls button{min-width:38px;font-size:20px;line-height:1}
+.viewer-controls span{font-size:13px;color:var(--muted)}
+/* Keep the frame rails outside the illustration and labels in the plaques. */
+.illustrated-card,.mini-art .illustrated-card,.modal-card-art .illustrated-card{
+ display:block;padding:0;
+}
+.illustrated-card img{
+ position:absolute;left:6.7%;top:11%;width:86.6%;height:78%;
+ border:0;border-radius:0;object-fit:cover;
+}
+.illustrated-title,.illustrated-foot{
+ position:absolute;left:16%;width:68%;display:grid;place-items:center;
+}
+.illustrated-title{top:3%;height:6%}
+.illustrated-foot{bottom:3%;height:5%}
+@media(min-width:761px){
+ html[data-game-frame=embedded] body{max-height:620px}
+ html[data-game-frame=embedded] dialog{
+  position:fixed;inset:12px auto auto 50%;transform:translateX(-50%);margin:0;
+  max-height:min(596px,calc(100dvh - 24px));
+ }
+ html[data-game-frame=embedded] .viewer-scroll{max-height:min(470px,calc(100dvh - 130px))}
+}
+
 </style>
   <meta name="gadalovo-history-api" content="disabled">
 </head>
@@ -262,7 +349,8 @@ html[data-appearance=illustrated] .primary{box-shadow:0 3px 14px #c28d4930}
       </nav>
     </div>
   </header>
-  <main class="shell">
+  <div class="sound-status" id="sound-status" role="status" aria-live="polite"></div>
+  <div class="game-scroll" id="game-scroll"><main class="shell">
     <section class="intro" id="intro">
       <div class="eyebrow"><span class="tiny-star">✦</span> <span data-i18n="eyebrow">ЦИФРОВОЙ ОРАКУЛ</span> <span class="tiny-star">✦</span></div>
       <h1><span data-i18n="hero">Твой личный</span> <em data-i18n="hero-accent">расклад</em></h1>
@@ -272,6 +360,7 @@ html[data-appearance=illustrated] .primary{box-shadow:0 3px 14px #c28d4930}
       <section class="panel" id="panel" aria-live="polite"></section>
       <aside class="oracle" aria-label="Карта оракула" id="oracle">
         <div class="card-stage" id="art"></div>
+        <button type="button" class="inspect-card" id="inspect-card" hidden>Рассмотреть карту</button>
         <div class="art-caption"><span class="caption-line"></span><span id="art-label">КАРТА ОРАКУЛА</span><span class="caption-line"></span></div>
         <div id="spread-preview" class="spread-preview" aria-label="Позиции расклада"></div>
       </aside>
@@ -280,9 +369,13 @@ html[data-appearance=illustrated] .primary{box-shadow:0 3px 14px #c28d4930}
     <button id="language-ru" type="button" aria-label="Русский" aria-pressed="true"><span aria-hidden="true">🇷🇺</span> RU</button>
     <button id="language-en" type="button" aria-label="Английский" aria-pressed="false"><span aria-hidden="true">🇬🇧</span> EN</button>
   </div><div class="footer-note"><span>✦</span> <span id="footer-copy">Развлекательный расклад для саморефлексии</span> <button class="credits-link" id="credits">Авторы</button></div></footer>
-  </main>
-  <div class="sound-status" id="sound-status" role="status" aria-live="polite"></div>
+  </main></div>
 
+  <dialog id="card-viewer" aria-labelledby="viewer-title">
+    <div class="viewer-toolbar"><h2 id="viewer-title"></h2><button type="button" id="viewer-close" aria-label="Закрыть">×</button></div>
+    <div class="viewer-scroll" id="viewer-scroll"><div class="viewer-art" id="viewer-art"></div></div>
+    <div class="viewer-controls"><button type="button" id="viewer-minus" aria-label="Уменьшить">−</button><span id="viewer-scale">100%</span><button type="button" id="viewer-plus" aria-label="Увеличить">+</button></div>
+  </dialog>
   <dialog id="appearance-dialog" aria-labelledby="appearance-title"><div id="appearance-content"></div></dialog>
   <dialog id="modal"><div class="dialog-head"><h2 id="modal-title"></h2><button id="close" aria-label="Закрыть">×</button></div><div id="modal-body"></div></dialog>
 <script>
@@ -1622,7 +1715,7 @@ const AUDIO_ASSETS = {"music":"UklGRlyJXgBXQVZFZm10IBAAAAABAAIAIlYAAIhYAQAEABAAZ
 <script>
 // Embedded audio. Browser autoplay policies may delay playback until a user gesture.
 const Soundscape=(()=>{
- let context=null,decoded=null,loop=null,loopGain=null,enabled=false,lastHover=0,starting=null;
+ let context=null,decoded=null,loop=null,loopGain=null,enabled=true,lastHover=0,starting=null;
  const effects=new Set(), channels={music:true,effects:true};
  let volumes={music:0.28,effects:0.32};
  try {
@@ -1654,7 +1747,7 @@ const Soundscape=(()=>{
  function enable(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return Promise.reject(Error('Web Audio unavailable'));
-  if(!context)context=new AudioContextClass();
+  try { if(!context)context=new AudioContextClass(); } catch(error) { return Promise.reject(error); }
   enabled=channels.music||channels.effects;
   if(!enabled)return Promise.resolve(false);
   // Call resume synchronously on every gesture, even if an earlier autoplay attempt is pending.
@@ -1667,14 +1760,14 @@ const Soundscape=(()=>{
   return task.finally(()=>{if(starting===task)starting=null;});
  }
  function disable(){enabled=false;stopLoop();stopEffects();}
- function setChannel(kind,value){
+ function setChannel(kind,value,activate=true){
   if(!(kind in channels))return Promise.resolve(false);
   channels[kind]=Boolean(value);
   enabled=channels.music||channels.effects;
   if(!channels.music)stopLoop();
   if(!channels.effects)stopEffects();
   if(!enabled){disable();return Promise.resolve(false);}
-  return enable();
+  return activate ? enable() : Promise.resolve(false);
  }
  function effect(kind){
   if(!enabled||!channels.effects||!context||context.state!=='running'||!decoded)return;
@@ -1717,7 +1810,9 @@ function refreshSoundLanguage(){
   const b=audioButtons[kind],label=audioLabels[kind][en][channels[kind]?0:1];
   b.setAttribute('aria-pressed',String(channels[kind]));b.setAttribute('aria-label',label);b.title=label;
  }
- soundStatus.textContent=audioStatus?(en?'Playback may wait for a click or tap.':'Воспроизведение может начаться после нажатия или касания.'):'';
+ soundStatus.innerHTML=audioStatus ? '<span>'+(en?'Your browser is waiting for audio permission.':'Браузер ожидает разрешения на звук.')+'</span> <button type="button" id="enable-audio">'+(en?'Enable sound':'Включить звук')+'</button>' : '';
+ const enableButton=document.getElementById('enable-audio');
+ if(enableButton)enableButton.onclick=()=>startAudio();
 }
 function startAudio(){
  if(!Soundscape.isEnabled())return;
@@ -1727,7 +1822,7 @@ for(const kind of ['music','effects']){
  let wanted=true;
  try{const saved=localStorage.getItem('gadalovo.audio.'+kind+'.v2');wanted=saved===null?localStorage.getItem('gadalovo.audio.enabled.v1')!=='false':saved!=='false';}catch{}
  // Restore without changing the other channel. A blocked resume is harmless.
- if(!wanted)Soundscape.setChannel(kind,false).catch(()=>{});
+ if(!wanted)Soundscape.setChannel(kind,false,false).catch(()=>{});
  audioButtons[kind].addEventListener('click',()=>{
   const next=!Soundscape.getChannels()[kind];
   try{localStorage.setItem('gadalovo.audio.'+kind+'.v2',String(next));}catch{}
@@ -1739,7 +1834,10 @@ refreshSoundLanguage();
 startAudio();
 // Some browsers leave resume() pending until a gesture.
 setTimeout(()=>{if(Soundscape.isEnabled()&&!Soundscape.isRunning()){audioStatus=true;refreshSoundLanguage();}},700);
-document.addEventListener('pointerdown',()=>{if(!Soundscape.isRunning())startAudio();},true);
+// Touch activation is commonly delivered on pointerup. Resume in the gesture itself.
+document.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&!Soundscape.isRunning())startAudio();},true);
+document.addEventListener('pointerup',()=>{if(!Soundscape.isRunning())startAudio();},true);
+document.addEventListener('click',()=>{if(!Soundscape.isRunning())startAudio();},true);
 document.addEventListener('keydown',()=>{if(!Soundscape.isRunning())startAudio();},true);
 function optionFrom(target){return target instanceof Element?target.closest('[data-option], [data-mode], [data-scenario]'):null;}
 document.addEventListener('pointerover',event=>{
@@ -1748,8 +1846,10 @@ document.addEventListener('pointerover',event=>{
 });
 document.addEventListener('focusin',event=>{const option=optionFrom(event.target);if(option&&option.matches(':focus-visible'))Soundscape.effect('hover');});
 document.addEventListener('click',event=>{
- if(event.target instanceof Element&&event.target.closest('#next, #continue, #restart, #share'))Soundscape.effect('advance');
- else if(optionFrom(event.target))Soundscape.effect('select');
+ const kind=event.target instanceof Element&&event.target.closest('#next, #continue, #restart, #share')?'advance':optionFrom(event.target)?'select':null;
+ if(!kind)return;
+ if(Soundscape.isRunning())Soundscape.effect(kind);
+ else if(Soundscape.isEnabled())Soundscape.enable().then(ok=>{if(ok)Soundscape.effect(kind);}).catch(()=>{});
 },true);
 
 </script>
@@ -2054,6 +2154,12 @@ function stageStrip() {
   ).join('') + '</div>';
 }
 function sidebar(index = null) {
+  const inspect=document.getElementById('inspect-card');
+  if(inspect){
+    inspect.hidden=index===null;
+    inspect.dataset.viewCard=index===null?'':String(index);
+    inspect.textContent=language==='en'?'Inspect card':'Рассмотреть карту';
+  }
   art.classList.toggle('card-reveal',screen==='reveal');
   art.innerHTML = cardArt(index,language);
   document.getElementById('art-label').textContent = index === null ? t('КАРТА ОРАКУЛА') : t('АРКАН ·')+' '+CARDS[index].roman;
@@ -2077,10 +2183,16 @@ function render(focus = false) {
   else renderFinal();
   if (focus) {
     panel.querySelector('h2')?.focus({preventScroll:true});
-    if(typeof window!=='undefined') window.scrollTo(0,0);
+    if(typeof window!=='undefined') {
+      const scroller=document.getElementById('game-scroll');
+      if(scroller)scroller.scrollTop=0;
+      window.scrollTo(0,0);
+    }
   }
 }
 function renderMode() {
+  const inspect=document.getElementById('inspect-card');
+  if(inspect)inspect.hidden=true;
   art.classList.remove('card-reveal');
   art.innerHTML = cardArt(null,language);
   document.getElementById('art-label').textContent = t('КАРТА ОРАКУЛА');
@@ -2131,7 +2243,7 @@ function renderReveal() {
   const result = pastResults(stage+1)[stage], card = CARDS[result.index];
   sidebar(result.index);
   panel.innerHTML = stageStrip()+'<span class="result-tag">'+t('КАРТА')+' '+(stage+1)+' '+t('ИЗ')+' 4 · '+stageLabel(stage).toUpperCase()+'</span>'+
-    '<h2 tabindex="-1" class="result-title">'+cardName(result.index)+'</h2><div class="mobile-reveal-art">'+cardArt(result.index,language)+'</div><p class="hint">'+(card.kind === 'major' ? t('Старший аркан') : t('Младший аркан')+' · '+(language==='en'?ENGLISH.suitNames[card.suit]:SUITS[card.suit].label))+' · '+activeStages[stage].description+'</p>'+
+    '<h2 tabindex="-1" class="result-title">'+cardName(result.index)+'</h2><button type="button" class="mobile-reveal-art" data-view-card="'+result.index+'" aria-label="'+(language==='en'?'Inspect card':'Рассмотреть карту')+'">'+cardArt(result.index,language)+'</button><p class="hint">'+(card.kind === 'major' ? t('Старший аркан') : t('Младший аркан')+' · '+(language==='en'?ENGLISH.suitNames[card.suit]:SUITS[card.suit].label))+' · '+activeStages[stage].description+'</p>'+
     '<div class="evidence"><h3>'+t('Почему эта карта')+'</h3><p class="result-copy">'+explain(stage,answers[stage],result)+'</p>'+
     (isContextMode(mode)?'':'<p class="hint">'+I18n.score(result.score,result.max,language)+'</p>')+'</div>'+
     '<div class="actions"><button class="back" id="edit">'+t('← К ответам')+'</button><button class="primary" id="continue">'+
@@ -2154,7 +2266,7 @@ function renderFinal() {
     '<div class="actions"><button class="back" id="edit-all">'+t('← Изменить ответы')+'</button><button class="primary" id="restart">'+t('Новый расклад')+' <span>↻</span></button></div>';
   panel.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
     const i=Number(b.dataset.card), r=results[i], c=CARDS[r.index];
-    modalOpen(stageLabel(i)+' · '+cardName(r.index),'<div class="modal-card-art">'+cardArt(r.index,language)+'</div>'+
+    modalOpen(stageLabel(i)+' · '+cardName(r.index),'<div class="modal-card-art">'+cardArt(r.index,language)+'</div><button type="button" class="inspect-card" data-view-card="'+r.index+'">'+(language==='en'?'Inspect card':'Рассмотреть карту')+'</button>'+
       '<p class="modal-copy">'+explain(i,answers[i],r)+'</p>'+
       (isContextMode(mode)?'':'<p class="hint">'+I18n.score(r.score,r.max,language)+'</p>'));
   });
@@ -2295,6 +2407,45 @@ reset();
     }
   },true);
   if(!preference) openPicker(true);
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+ const viewer=document.getElementById('card-viewer'), art=document.getElementById('viewer-art');
+ const scroll=document.getElementById('viewer-scroll'), title=document.getElementById('viewer-title');
+ const close=document.getElementById('viewer-close'), minus=document.getElementById('viewer-minus');
+ const plus=document.getElementById('viewer-plus'), scale=document.getElementById('viewer-scale');
+ let zoom=1, opener=null;
+ function setZoom(value){
+  zoom=value;
+  art.classList.toggle('zoomed',zoom>1);
+  scale.textContent=zoom>1?'150%':'100%';
+  minus.disabled=zoom===1;plus.disabled=zoom>1;
+  scroll.scrollTop=0;scroll.scrollLeft=0;
+ }
+ function open(index,source){
+  if(!Number.isInteger(index)||!CARDS[index])return;
+  opener=source;
+  const en=language==='en';
+  title.textContent=I18n.cardName(index,language);
+  close.setAttribute('aria-label',en?'Close':'Закрыть');
+  minus.setAttribute('aria-label',en?'Zoom out':'Уменьшить');
+  plus.setAttribute('aria-label',en?'Zoom in':'Увеличить');
+  art.innerHTML=cardArt(index,language);
+  setZoom(1);
+  if(document.getElementById('modal').open)document.getElementById('modal').close();
+  viewer.showModal();
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target instanceof Element?event.target.closest('[data-view-card]'):null;
+  if(button && button.dataset.viewCard!=='')open(Number(button.dataset.viewCard),button);
+ });
+ close.onclick=()=>viewer.close();
+ plus.onclick=()=>setZoom(1.5);
+ minus.onclick=()=>setZoom(1);
+ viewer.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
 })();
 
 </script>
