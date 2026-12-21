@@ -128,7 +128,65 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
   footer{margin-top:10px}
 }
 
-@media(min-width:851px){footer{display:none}}
+/* Footer remains reachable in compact desktop frames. */
+
+/* The document scrolls inside short VK desktop frames. No fixed controls cover answers. */
+html{min-height:100%;overflow-y:auto;scrollbar-color:#655373 #211a2d}
+body{min-width:0;min-height:100vh}
+[hidden]{display:none!important}
+.shell,.panel,.layout,.oracle,.option-text{min-width:0}
+.option-text,.result-copy,.history-item{overflow-wrap:anywhere}
+.audio-toggles{display:flex;align-items:center;gap:7px;flex:none}
+.audio-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid #66516e;border-radius:50%;background:#272033;color:var(--muted);padding:8px}
+.audio-icon[aria-pressed=true]{color:var(--gold);border-color:#9b7855;background:#382b3a}
+.audio-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.audio-icon .mute-mark{display:none}
+.audio-icon[aria-pressed=false] .mute-mark{display:block}
+#music-toggle[aria-pressed=false]::after{content:'';position:absolute;width:20px;height:1.5px;background:currentColor;transform:rotate(-45deg)}
+#music-toggle{position:relative}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;padding:12px 0 4px;border-top:1px solid var(--line);text-align:left}
+.footer-note{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.language-switch{position:static;left:auto;bottom:auto;z-index:auto;box-shadow:none;flex:none}
+.brand-tagline,.credits-nav{display:none!important}
+@media(min-width:621px){
+ .nav-inner{height:auto;min-height:60px;padding:10px 22px;gap:12px}
+ .nav-inner nav{gap:7px;flex-wrap:wrap;justify-content:flex-end}
+ .shell{width:100%;max-width:1000px;padding:20px 22px 14px}
+ .intro{margin-bottom:20px}
+ .intro h1{font-size:clamp(35px,5vw,56px);margin:7px 0 6px}
+ .intro p{font-size:15px;line-height:1.45}
+ .layout{grid-template-columns:minmax(0,1.55fr) minmax(0,.8fr);gap:clamp(14px,2.4vw,25px);align-items:start}
+ .panel{padding:clamp(16px,2.5vw,26px)}
+ .panel h2{font-size:clamp(23px,3vw,31px);line-height:1.18}
+ .card-stage{max-width:min(100%,290px,max(120px,calc(63vh - 113px)))}
+ .spread-preview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .preview-slot{min-width:0;overflow-wrap:anywhere}
+ footer{display:flex}
+}
+@media(min-width:621px) and (max-width:760px){
+ .layout{grid-template-columns:minmax(0,1.8fr) minmax(0,.75fr)}
+ .spread-preview{grid-template-columns:1fr}
+ .preview-slot{padding:5px}
+}
+@media(max-width:620px){
+ .audio-icon{width:34px;height:34px;padding:7px}
+ footer{justify-content:flex-start}
+ .language-switch{left:auto;bottom:auto}
+}
+dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.evidence h4{font:normal 17px/1.3 var(--serif);color:var(--gold);margin:16px 0 4px}
+.evidence h4+.result-copy{margin:0 0 8px}
+.card-reveal svg{animation:reveal-card .45s ease-out both;transform-origin:center}
+@keyframes reveal-card{from{transform:perspective(900px) rotateY(-75deg);opacity:.45}to{transform:perspective(900px) rotateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.card-reveal svg{animation:none}}
+
+.mobile-reveal-art{display:none}
+@media(max-width:620px){
+ .mobile-reveal-art{display:block;width:min(140px,40%);margin:12px auto;animation:reveal-card .45s ease-out both}
+ .mobile-reveal-art svg{display:block;width:100%;height:auto}
+ .layout.revealing .oracle .card-stage,.layout.revealing .oracle .art-caption{display:none}
+}
+@media(prefers-reduced-motion:reduce){.mobile-reveal-art{animation:none}}
 
 </style>
   <meta name="gadalovo-history-api" content="disabled">
@@ -142,7 +200,14 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
         <span class="brand-details"><span data-i18n="brand">Гадалово</span><small class="brand-tagline"><span aria-hidden="true">✦</span> <span id="brand-tagline"></span></small></span>
       </a>
       <nav aria-label="Навигация" id="main-nav">
-        <button class="nav-link sound-toggle" id="sound-toggle" aria-pressed="true"><span aria-hidden="true">♪</span> <span id="sound-label">Выключить звук</span></button>
+        <div class="audio-toggles" role="group" aria-label="Audio">
+          <button class="audio-icon" id="music-toggle" type="button" aria-pressed="true" aria-label="Выключить музыку">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>
+          </button>
+          <button class="audio-icon" id="effects-toggle" type="button" aria-pressed="true" aria-label="Выключить звуковые эффекты">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/><path class="mute-mark" d="M4 20 20 4"/></svg>
+          </button>
+        </div>
         <button class="nav-link" id="about">О раскладе</button>
         <button class="nav-link credits-nav" id="credits-nav"></button>
         <button class="nav-link history-link" id="history"><span aria-hidden="true">◷</span> <span data-i18n="history">История</span></button>
@@ -163,13 +228,13 @@ dialog{width:min(500px,calc(100% - 32px));background:#251e33;color:var(--text);b
         <div id="spread-preview" class="spread-preview" aria-label="Позиции расклада"></div>
       </aside>
     </div>
-    <footer><span>✦</span> <span id="footer-copy">Развлекательный расклад для саморефлексии</span> <button class="credits-link" id="credits">Звук и авторы</button></footer>
-  </main>
-  <div class="sound-status" id="sound-status" role="status" aria-live="polite"></div>
-  <div class="language-switch" role="group" aria-label="Язык" id="language-switch">
+    <footer>  <div class="language-switch" role="group" aria-label="Язык" id="language-switch">
     <button id="language-ru" type="button" aria-label="Русский" aria-pressed="true"><span aria-hidden="true">🇷🇺</span> RU</button>
     <button id="language-en" type="button" aria-label="Английский" aria-pressed="false"><span aria-hidden="true">🇬🇧</span> EN</button>
-  </div>
+  </div><div class="footer-note"><span>✦</span> <span id="footer-copy">Развлекательный расклад для саморефлексии</span> <button class="credits-link" id="credits">Авторы</button></div></footer>
+  </main>
+  <div class="sound-status" id="sound-status" role="status" aria-live="polite"></div>
+
   <dialog id="modal"><div class="dialog-head"><h2 id="modal-title"></h2><button id="close" aria-label="Закрыть">×</button></div><div id="modal-body"></div></dialog>
 <script>
 // Авторские трактовки для трёх позиций. Порядок мастей соответствует вариантам тестов.
@@ -475,6 +540,402 @@ if (typeof module !== "undefined" && module.exports) module.exports = { FAST_STA
 
 </script>
 <script>
+// Original bilingual questions and scenario-specific guidance. Order of options follows the four dimensions.
+'use strict';
+const SCENARIOS = [
+  {
+    id:'work', name:['Работа и учёба','Work and study'],
+    rows:[
+      ['Что сейчас важнее в твоей работе или учёбе?|Запустить задачу|Найти общий язык с командой|Разобраться в требованиях|Распределить нагрузку','What matters most in your work or studies right now?|Get a task moving|Find common ground with the team|Clarify the requirements|Manage the workload'],
+      ['Что поможет сдвинуть дело?|Сделать пробную версию|Попросить обратную связь|Изучить примеры|Выделить время в расписании','What would help move the work forward?|Make a rough first version|Ask for feedback|Study examples|Set aside time'],
+      ['Где может возникнуть затруднение?|В поспешном старте|В недосказанных ожиданиях|В неясных критериях|В нехватке времени','Where might a difficulty arise?|A rushed start|Unspoken expectations|Unclear criteria|Too little time'],
+      ['Какой следующий шаг тебе ближе?|Проверить идею на маленькой задаче|Обсудить ожидания с командой|Уточнить критерий готовности|Запланировать рабочий блок','Which next step feels right?|Test the idea on a small task|Discuss expectations with the team|Clarify what done looks like|Schedule a focused work block']
+    ],
+    focus:[['Проверь идею на небольшой рабочей задаче','Test the idea on a small work task'],['Сверь ожидания с коллегой или наставником','Check expectations with a colleague or mentor'],['Уточни критерии результата до начала работы','Clarify the success criteria before starting'],['Сверь объём работы с доступным временем','Compare the workload with the time available']]
+  },
+  {
+    id:'relationships', name:['Отношения и общение','Relationships and communication'],
+    rows:[
+      ['Чего тебе сейчас не хватает в общении?|Смелости начать разговор|Взаимного внимания|Ясности в сказанном|Надёжности договорённостей','What do you need more of in your relationships?|The courage to start a conversation|Mutual attention|Clarity about what was said|Reliable agreements'],
+      ['Что могло бы поддержать разговор?|Предложить встретиться|Выслушать друг друга|Уточнить смысл слов|Выбрать удобное время','What could support the conversation?|Suggest meeting up|Listen to each other|Clarify what was meant|Choose a suitable time'],
+      ['Что может осложнить общение?|Резкий первый шаг|Ожидание чужой догадливости|Поспешные выводы|Невыполненные обещания','What could complicate the exchange?|A blunt opening|Expecting others to read your mind|Hasty conclusions|Broken promises'],
+      ['Что стоит попробовать дальше?|Мягко начать разговор|Назвать своё чувство без обвинения|Задать уточняющий вопрос|Договориться о конкретном шаге','What could you try next?|Open the conversation gently|Name a feeling without blame|Ask a clarifying question|Agree on a concrete next step']
+    ],
+    focus:[['Начни разговор с короткого открытого вопроса','Open with a short, open question'],['Назови своё чувство и оставь место для ответа','Name your feeling and leave room for a reply'],['Уточни смысл спорной фразы, прежде чем делать вывод','Clarify the disputed words before drawing a conclusion'],['Проверь, одинаково ли вы поняли договорённость','Check that you both understood the agreement in the same way']]
+  },
+  {
+    id:'change', name:['Перемены и переезд','Change and relocation'],
+    rows:[
+      ['Что больше всего занимает тебя в переменах?|Первый шаг в новое|Прощание с привычным|Неизвестные условия|Повседневная устойчивость','What occupies you most during this change?|Taking the first step|Saying goodbye to the familiar|Unknown conditions|Everyday stability'],
+      ['Что помогло бы освоиться?|Попробовать новый маршрут|Найти знакомого человека рядом|Изучить новое место|Устроить привычный распорядок','What would help you settle in?|Try a new route|Find someone familiar nearby|Explore the new place|Establish a routine'],
+      ['Что может остаться незамеченным?|Цена спешки|Чувство потери|Важная деталь условий|Расход времени и сил','What might go unnoticed?|The cost of rushing|A sense of loss|An important detail in the conditions|The time and energy involved'],
+      ['Какой шаг стоит обдумать?|Сделать пробную поездку|Связаться с близким человеком|Проверить условия переезда|Составить список бытовых задач','Which step is worth considering?|Make a trial visit|Contact someone close to you|Check the conditions for the move|List the practical tasks']
+    ],
+    focus:[['Испытай новый маршрут до окончательного решения','Try the new route before making a final decision'],['Сохрани связь с теми, кто помогает освоиться','Keep in touch with people who help you settle in'],['Проверь условия переезда по первичным документам','Check the move arrangements against the original documents'],['Оставь время на бытовые задачи и отдых','Allow time for practical tasks and rest']]
+  },
+  {
+    id:'creative', name:['Творческий проект','Creative project'],
+    rows:[
+      ['Что происходит с твоим проектом?|Хочется начать эксперимент|Нужен отклик аудитории|Неясна главная идея|Не хватает времени на работу','What is happening with your project?|You want to experiment|You need audience feedback|The central idea is unclear|You lack time to work'],
+      ['Что могло бы поддержать замысел?|Быстрый набросок|Разговор с соавтором|Изучение похожих работ|Регулярная практика','What could support the idea?|A quick sketch|A conversation with a collaborator|Studying similar work|Regular practice'],
+      ['Что может помешать развитию?|Слишком много стартов|Зависимость от одобрения|Бесконечные правки|Нерегулярная работа','What might hinder progress?|Too many new starts|Dependence on approval|Endless revisions|An irregular routine'],
+      ['Что сделаешь с проектом дальше?|Создам маленький прототип|Покажу работу одному человеку|Опишу идею одним абзацем|Выделю время для практики','What could you do next?|Create a small prototype|Show the work to one person|Describe the idea in one paragraph|Set aside practice time']
+    ],
+    focus:[['Сделай небольшой прототип и посмотри, что работает','Make a small prototype and see what works'],['Попроси конкретный отклик на одну часть работы','Ask for specific feedback on one part of the work'],['Сформулируй главную идею до следующей правки','State the central idea before the next revision'],['Выдели посильное время на регулярную практику','Set aside a manageable period for regular practice']]
+  },
+  {
+    id:'decision', name:['Выбор между вариантами','A choice between options'],
+    rows:[
+      ['Что труднее всего в этом выборе?|Решиться на действие|Учесть интересы близких|Сравнить последствия|Оценить доступные ресурсы','What is hardest about this choice?|Taking action|Considering the people close to you|Comparing consequences|Assessing available resources'],
+      ['Что поможет прояснить выбор?|Проба обратимого шага|Разговор с теми, кого он касается|Список критериев|Проверка времени и средств','What would clarify the choice?|Trying a reversible step|Talking to those affected|A list of criteria|Checking time and resources'],
+      ['Что может исказить оценку?|Желание решить немедленно|Страх кого-то разочаровать|Недостаток проверенных сведений|Недооценка затрат','What could distort the decision?|A desire to decide immediately|Fear of disappointing someone|A lack of verified information|Underestimating the cost'],
+      ['Какой шаг стоит сделать первым?|Проверить обратимый вариант|Обсудить влияние на близких|Сравнить варианты по критериям|Посчитать необходимые ресурсы','What might you do first?|Test a reversible option|Discuss the impact on others|Compare options against criteria|Count the resources needed']
+    ],
+    focus:[['Проверь один вариант небольшим обратимым шагом','Test one option with a small, reversible step'],['Обсуди последствия с человеком, которого касается выбор','Discuss the impact with someone affected by the choice'],['Сравни варианты по заранее выбранным критериям','Compare the options using criteria chosen in advance'],['Проверь, хватит ли времени и средств на каждый вариант','Check whether each option fits the available time and resources']]
+  },
+  {
+    id:'boundaries', name:['Личные границы и нагрузка','Boundaries and workload'],
+    rows:[
+      ['Где сейчас сложнее обозначить границу?|Когда надо отказаться от задачи|Когда боишься обидеть человека|Когда просьба сформулирована неясно|Когда сил уже мало','When is it hardest to set a boundary?|When you need to decline a task|When you fear hurting someone|When the request is unclear|When your energy is already low'],
+      ['Что могло бы поддержать тебя?|Короткий уверенный отказ|Бережный разговор|Уточнение просьбы|Время на восстановление','What might support you?|A brief, confident refusal|A considerate conversation|Clarifying the request|Time to recover'],
+      ['Что легко упустить?|Собственную спешку|Свои чувства после согласия|Реальный объём просьбы|Предел доступных сил','What is easy to overlook?|Your own haste|Your feelings after agreeing|The actual size of the request|The limits of your energy'],
+      ['Что можно попробовать дальше?|Отказаться от одной лишней задачи|Объяснить границу без оправданий|Уточнить объём обязательств|Оставить свободное время в плане','What could you try next?|Decline one extra task|Explain a boundary without over-apologising|Clarify the scope of a commitment|Leave some time free in your schedule']
+    ],
+    focus:[['Начни с отказа от одной необязательной задачи','Start by declining one non-essential task'],['Обозначь границу спокойно и оставь место для ответа','State the boundary calmly and leave room for a reply'],['Уточни объём просьбы до того, как согласишься','Clarify the size of the request before agreeing'],['Сверь обязательства с запасом сил на неделю','Compare commitments with the energy you have for the week']]
+  }
+].map(s=>({...s,rows:s.rows.map(pair=>pair.map(row=>row.split('|')))}));
+const EXTRA = [
+  [
+    ['Что ты проверяешь первым в выбранной ситуации?|Возможность действовать|Реакцию других|Доступные сведения|Запас времени и сил|What next year could bring|What has worked before','What do you check first in this situation?|Whether you can act|How others might respond|The available information|Your time and energy|What next year could bring|What has worked before'],
+    ['Что чаще задаёт твой подход?|Инициатива|Взаимопонимание|Логика|Устойчивость','What most often guides your approach?|Initiative|Mutual understanding|Logic|Stability'],
+    ['Если приходится менять план, что ты сохраняешь?|Цель действия|Контакт с людьми|Главный критерий|Рабочий распорядок','If you have to change the plan, what do you keep?|The aim|Contact with others|The main criterion|A workable routine'],
+    ['Как выглядит достаточная ясность?|Можно сделать пробный шаг|Все услышаны|Известны ключевые факты|Понятна доступная нагрузка','What does enough clarity look like?|A trial step is possible|Everyone has been heard|The key facts are known|The manageable workload is clear']
+  ],
+  [
+    ['Какой вид поддержки полезнее?|Возможность попробовать|Разговор с человеком|Надёжный источник знаний|Предсказуемый график','What kind of support helps most?|Room to experiment|A conversation with someone|A reliable source of knowledge|A predictable schedule'],
+    ['Что у тебя получается устойчивее?|Начинать с малого|Слышать другого|Находить закономерности|Сохранять ритм','What comes most consistently to you?|Starting small|Listening to others|Finding patterns|Keeping a steady rhythm'],
+    ['Что стоит беречь при нагрузке?|Возможность действовать самостоятельно|Доверие в отношениях|Время на проверку фактов|Время на отдых','What is worth protecting under pressure?|Your freedom to act|Trust in relationships|Time to check facts|Time to rest'],
+    ['Как ты замечаешь, что опора работает?|Есть первый результат|Разговор стал проще|Исчез один важный вопрос|Нагрузка стала посильной','What tells you the support is working?|There is a first result|The conversation is easier|One important question is answered|The workload is manageable'],
+  ],
+  [
+    ['Что ты можешь не замечать под давлением?|Поспешные действия|Уступки ради мира|Повторные проверки|Накопление дел','What might you overlook under pressure?|Hasty action|Giving in to keep the peace|Repeated checking|Accumulating tasks'],
+    ['Какая привычка может усилить трудность?|Начинать без паузы|Не говорить о несогласии|Искать полную уверенность|Откладывать отдых','What habit might make the difficulty worse?|Starting without a pause|Hiding disagreement|Seeking total certainty|Putting off rest'],
+    ['Что полезно заметить раньше?|Импульс действовать немедленно|Напряжение в разговоре|Противоречие в сведениях|Усталость до перегрузки','What would help to notice earlier?|An impulse to act immediately|Tension in a conversation|A contradiction in the information|Fatigue before overload'],
+    ['Как проверить тревожное предположение?|Сделать безопасную пробу|Спросить другого человека|Проверить факты|Проверить доступные ресурсы','How could you test a worry?|By making a safe trial|By asking someone else|By checking the facts|By reviewing available resources'],
+  ],
+  [
+    ['На что направить ближайшее усилие?|На первый шаг|На важный разговор|На проверку условий|На устойчивый план','Where could your next effort go?|A first step|An important conversation|Checking the conditions|A sustainable plan'],
+    ['Какой результат можно проверить?|Появился пробный результат|Достигнута договорённость|Получен ответ на вопрос|Освободилось время','Which outcome could you check?|A trial result exists|An agreement was reached|A question was answered|Some time was freed up'],
+    ['Что делать, если шаг не поможет?|Попробовать другой способ|Обсудить затруднение|Пересмотреть исходные данные|Уменьшить нагрузку','What if the step does not help?|Try another approach|Discuss the difficulty|Review the starting information|Reduce the workload'],
+    ['Какой ориентир выбрать на потом?|Возможность действовать|Качество диалога|Ясность решения|Устойчивый темп|Короткий эксперимент|Долгосрочный план','Which longer-term guide would you choose?|Room to act|Quality of dialogue|Clarity of decisions|A sustainable pace|A short experiment|A long-term plan']
+  ]
+];
+// Two entries per row are Russian and English. Six-option rows retain the first four dimensions;
+// the last two combine dimensions instead of awarding an arbitrary bonus.
+const EXTRA_ROWS=EXTRA.map(stage=>stage.map(pair=>pair.map(row=>row.split('|'))));
+const MODE_NAMES={fast:['Быстрый','Quick'],detailed:['Развёрнутый','In-depth'],situational:['Ситуативный','Situational'],advanced:['Продвинутый','Advanced']};
+function isContextMode(mode){return mode==='situational'||mode==='advanced';}
+function scenarioStages(mode,scenario,language='ru'){
+  const s=SCENARIOS[scenario]; if(!s || !isContextMode(mode) || (mode==='situational'&&scenario>=6)) throw Error('Invalid reading context');
+  const l=language==='en'?1:0;
+  const names=l?['Context','Support','Challenge','Next step']:['Контекст','Опора','Трудность','Следующий шаг'];
+  const descriptions=l?['What defines the situation','What may support you','What deserves attention','What to consider next']:['Что определяет ситуацию','Что может поддержать','Что требует внимания','Что стоит обдумать дальше'];
+  const hint=l?'Choose the option closest to your experience.':'Выбери вариант, который ближе твоему опыту.';
+  return s.rows.map((row,i)=>{
+    const rows=[row[l]];
+    rows.push(...COMMON[i].map(pair=>pair[l]));
+    if(mode==='advanced') rows.push(...EXTRA_ROWS[i].map(pair=>pair[l]));
+    return {name:names[i],description:descriptions[i],questions:rows.map((r,q)=>{
+      const opts=r.slice(1), offset=rotation(i,q,scenario,opts.length);
+      return [r[0],hint,opts.slice(offset).concat(opts.slice(0,offset))];
+    })};
+  });
+}
+
+const MAJOR_PROFILES=[
+ [3,1,1,0],[3,1,3,1],[0,2,3,1],[1,3,1,3],[2,1,2,3],[1,2,3,3],
+ [1,3,2,1],[3,1,2,2],[3,3,1,1],[1,0,3,2],[2,1,2,1],[1,2,3,2],
+ [0,1,3,1],[2,0,2,1],[1,3,2,2],[3,1,1,3],[3,0,3,0],[1,2,2,1],
+ [0,3,3,1],[3,3,2,1],[2,2,3,2],[2,3,2,3]
+];
+const RANK_PROFILES=[
+ [3,0,1,1],[1,1,3,1],[2,3,1,1],[1,2,1,3],[2,1,2,0],[1,3,2,1],
+ [1,1,3,2],[3,1,2,1],[2,1,2,3],[0,2,1,4],[2,1,3,1],[3,1,1,2],[1,3,2,2],[2,2,2,3]
+];
+const SCENARIO_WEIGHTS=[
+ [1,0,2,1],[0,2,1,1],[2,1,1,1],[2,1,2,0],[1,1,2,1],[1,2,1,2]
+];
+const DIMENSIONS=[
+ ['действие','action'],['контакт','connection'],['ясность','clarity'],['устойчивость','stability']
+];
+function cardProfile(card,index){
+ if(card.kind==='major') return MAJOR_PROFILES[index];
+ return RANK_PROFILES[card.rank].map((v,i)=>v+(i===card.suit?4:0));
+}
+function rotation(stage,question,scenario,count){return (stage*2+question+scenario)%count;}
+function responseProfile(option){
+ if(option<4)return [0,1,2,3].map(i=>i===option?3:0);
+ return option===4?[2,0,2,0]:[0,2,0,2];
+}
+function contextSignals(answers,stage,scenario,offset=0){
+ return answers.reduce((sum,answer,q)=>{
+  const index=q+offset;
+  const count=(stage===0&&index===4)||(stage===3&&index===7)?6:4;
+  const option=(answer+rotation(stage,index,scenario,count))%count;
+  const weight=[3,2,2,1,2,1,1,2][index];
+  responseProfile(option).forEach((v,i)=>sum[i]+=v*weight);
+  return sum;
+ },[0,0,0,0]);
+}
+function hashText(value){
+ let h=2166136261;
+ for(const c of value){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
+ return h>>>0;
+}
+function contextSelect(cards,stage,answers,excluded,mode,scenario){
+ const signals=contextSignals(answers,stage,scenario);
+ const context=SCENARIO_WEIGHTS[scenario];
+ const seed=JSON.stringify([mode,scenario,stage,answers]);
+ const ranked=cards.map((card,index)=>{
+  if(excluded.includes(index) || (mode==='situational' && card.kind !== (stage===0||stage===3?'major':'minor')))return null;
+  const profile=cardProfile(card,index);
+  // Compare normalized profiles by squared distance. This allows balanced profiles to win.
+  const total=profile.reduce((a,b)=>a+b,0);
+  const distance=target=>{
+   const sum=target.reduce((a,b)=>a+b,0);
+   return profile.reduce((n,v,i)=>n+(v/total-target[i]/sum)**2,0);
+  };
+  const signalTotal=signals.reduce((a,b)=>a+b,0),contextTotal=context.reduce((a,b)=>a+b,0);
+  const target=signals.map((v,i)=>0.88*v/signalTotal+0.12*context[i]/contextTotal);
+  const score=Math.round(10000*(1-distance(target)/2));
+  const affinity=Math.round(10000*(1-distance(context)/2));
+  return {index,score,affinity,tie:hashText(seed+':'+index),matches:[],max:10000};
+ }).filter(Boolean).sort((a,b)=>b.score-a.score||b.affinity-a.affinity||a.tie-b.tie||a.index-b.index);
+ const best=ranked[0];
+ return {...best,primaryTied:ranked.filter(r=>r.score===best.score).length,
+  tied:ranked.filter(r=>r.score===best.score&&r.affinity===best.affinity).length};
+}
+function dominantDimension(values){return values.indexOf(Math.max(...values));}
+function contextExplanation(cards,stage,answers,result,scenario,language,i18n){
+ const en=language==='en',l=en?1:0,card=cards[result.index];
+ const d=dominantDimension(contextSignals(answers,stage,scenario));
+ const meaning=i18n.cardMeaning(result.index,card.kind==='minor'&&stage===0?1:stage,language);
+ const position=en?['Context','Support','Challenge','Next step'][stage]:['Контекст','Опора','Трудность','Следующий шаг'][stage];
+ const lens=contextLens(card,result.index,scenario,l);
+ const link=en?['This is one way to frame the situation.','This suggests a resource to test.','Use this as a check on a possible blind spot.','Treat this as a possible next step.'][stage]
+  :['Так можно описать ситуацию.','Так можно проверить доступную опору.','Так можно проверить возможную слепую зону.','Это один из возможных следующих шагов.'][stage];
+ return en
+  ? position+' · '+i18n.cardName(result.index,language)+'. Your answers emphasise '+DIMENSIONS[d][l]+'. The card adds the theme “'+meaning+'”. '+link+' '+lens+'.'
+  : position+' · '+i18n.cardName(result.index,language)+'. В ответах заметнее тема «'+DIMENSIONS[d][l]+'». Карта добавляет мотив «'+meaning+'». '+link+' '+lens+'.';
+}
+function conclusion(cards,results,answers,mode,scenario,language,i18n){
+ const en=language==='en',l=en?1:0;
+ const names=results.map(r=>i18n.cardName(r.index,language));
+ const meanings=results.map((r,i)=>i18n.cardMeaning(r.index,cards[r.index].kind==='minor'&&i===0?1:i,language));
+ if(!isContextMode(mode)){
+  const basic=en ? [
+   ['What to notice',names[0]+' suggests the theme “'+meanings[0]+'”. Consider where it is already present.'],
+   ['What can help','The resource of '+names[1]+' is “'+meanings[1]+'”. Look for a small way to use it.'],
+   ['What to watch for',names[2]+' highlights a possible difficulty: “'+meanings[2]+'”. Check whether it applies before acting.'],
+   ['A next step',names[3]+' offers a prompt: “'+meanings[3]+'”. Choose a manageable way to try it.']
+  ] : [
+   ['На что обратить внимание','Карта «'+names[0]+'» раскрывает тему «'+meanings[0]+'». Посмотри, где она уже проявляется.'],
+   ['На что опереться','Ресурс карты «'+names[1]+'» — «'+meanings[1]+'». Подумай, как использовать его в небольшом деле.'],
+   ['Что учитывать','Тень карты «'+names[2]+'» напоминает о возможной трудности: «'+meanings[2]+'». Проверь, относится ли она к твоей ситуации.'],
+   ['Следующий шаг','Карта «'+names[3]+'» предлагает ориентир: «'+meanings[3]+'». Выбери посильный способ его проверить.']
+  ];
+  const support=dominantDimension(cardProfile(cards[results[1].index],results[1].index));
+  const challenge=dominantDimension(cardProfile(cards[results[2].index],results[2].index));
+  basic.push([en?'How the cards connect':'Как связаны карты',BRIDGES[support][challenge][l]]);
+  return basic;
+ }
+ const dims=results.map(r=>dominantDimension(cardProfile(cards[r.index],r.index)));
+ const answerDims=answers.map((a,i)=>dominantDimension(contextSignals(a,i,scenario)));
+ const lenses=results.map(r=>contextLens(cards[r.index],r.index,scenario,l));
+ const bridge=BRIDGES[dims[1]][dims[2]][l];
+ const titles=en?['What defines the situation','What can support you','What deserves a check','A practical direction','How the cards connect']
+  :['Что определяет ситуацию','На что опереться','Что стоит проверить','Куда двигаться','Как связаны карты'];
+ const sections=en ? [
+  [titles[0],names[0]+' brings “'+meanings[0]+'” into focus. Your answers emphasise '+DIMENSIONS[answerDims[0]][l]+'. Consider this prompt: '+lenses[0]+'.'],
+  [titles[1],names[1]+' suggests “'+meanings[1]+'”. To put that support to use, consider this: '+lenses[1]+'.'],
+  [titles[2],names[2]+' highlights “'+meanings[2]+'”. Your answers emphasise '+DIMENSIONS[answerDims[2]][l]+'. Check whether the difficulty is present before changing your plan.'],
+  [titles[3],names[3]+' offers this prompt: '+lenses[3]+'. The card’s direction is “'+meanings[3]+'”.'],
+  [titles[4],'Read '+names[1]+' alongside '+names[2]+'. '+bridge+' After trying a step, check whether it addresses the concern represented by '+names[2]+'.']
+ ] : [
+  [titles[0],'Карта «'+names[0]+'» выделяет мотив «'+meanings[0]+'». В ответах заметнее тема «'+DIMENSIONS[answerDims[0]][l]+'». Ориентир для размышления — «'+lenses[0]+'».'],
+  [titles[1],'Карта «'+names[1]+'» предлагает опору: «'+meanings[1]+'». Чтобы применить её, рассмотрим совет «'+lenses[1]+'».'],
+  [titles[2],'Карта «'+names[2]+'» отмечает возможную трудность: «'+meanings[2]+'». В ответах заметнее тема «'+DIMENSIONS[answerDims[2]][l]+'». Проверь, проявляется ли эта трудность, прежде чем менять план.'],
+  [titles[3],'Карта «'+names[3]+'» предлагает: «'+lenses[3]+'». Её ориентир — «'+meanings[3]+'».'],
+  [titles[4],'Сопоставь карты «'+names[1]+'» и «'+names[2]+'». '+bridge+' После пробного шага проверь, помог ли он справиться с трудностью, которую обозначает карта «'+names[2]+'».']
+ ];
+ if(mode==='advanced'){
+  for(const stage of [0,2]){
+   const first=dominantDimension(contextSignals(answers[stage].slice(0,4),stage,scenario));
+   const last=dominantDimension(contextSignals(answers[stage].slice(4),stage,scenario,4));
+   const a=DIMENSIONS[first][l],b=DIMENSIONS[last][l];
+   const title=en?(stage===0?'A closer look at the context':'A closer look at the challenge'):(stage===0?'Контекст подробнее':'Трудность подробнее');
+   const copy=en?(first===last?'Both halves emphasise '+a+'. Check whether that theme still fits the situation when circumstances change.':'The first half emphasises '+a+', while the second emphasises '+b+'. Consider what changes when you move from the immediate response to a longer view.')
+    :(first===last?'В обеих частях заметнее тема «'+a+'». Проверь, сохраняет ли она значение при изменении обстоятельств.':'В первой части заметнее тема «'+a+'», а во второй — «'+b+'». Подумай, что меняется при переходе от первой реакции к более долгому взгляду на ситуацию.');
+   sections.push([title,copy]);
+  }
+ }
+ return sections;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={SCENARIOS,MODE_NAMES,isContextMode,scenarioStages,cardProfile,contextSignals,contextSelect,contextExplanation,conclusion};
+
+const COMMON = [
+ [
+  ['Что в ситуации уже определено?|Можно действовать сразу|Есть согласие участников|Известны ключевые факты|Понятны ограничения','What is already settled?|You can act now|The people involved agree|The key facts are known|The constraints are clear'],
+  ['Как ты понимаешь, что движешься верно?|Есть первый результат|Контакт стал яснее|Стало меньше неизвестного|Темп остаётся посильным','How do you know you are making progress?|There is a first result|Communication is clearer|There are fewer unknowns|The pace remains manageable'],
+  ['Что стоит прояснить сначала?|Как начать|Кого вовлечь|Что проверить|Сколько сил потребуется','What would you clarify first?|How to start|Who to involve|What to check|How much energy it will take']
+ ],
+ [
+  ['На что ты уже можешь опереться?|На собственную инициативу|На помощь другого человека|На проверенные сведения|На привычный распорядок','What can you already rely on?|Your own initiative|Help from another person|Verified information|A familiar routine'],
+  ['Как лучше использовать доступную опору?|Попробовать её в деле|Обсудить её с кем-то|Проверить её надёжность|Включить её в расписание','How could you use that support?|Try it in practice|Discuss it with someone|Check its reliability|Build it into your schedule'],
+  ['Когда поддержка особенно полезна?|Перед первым шагом|Во время разговора|При сравнении вариантов|При длительной нагрузке','When is support most useful?|Before the first step|During a conversation|When comparing options|During sustained demands']
+ ],
+ [
+  ['Что сложнее заметить вовремя?|Поспешность|Скрытое несогласие|Непроверенное предположение|Накопившуюся усталость','What is harder to notice in time?|Haste|Unspoken disagreement|An untested assumption|Accumulated fatigue'],
+  ['Что стоит проверить при затруднении?|Не слишком ли быстрый старт|Все ли услышаны|На чём основан вывод|Хватает ли времени на отдых','What is worth checking when things get difficult?|Whether the start was rushed|Whether everyone has been heard|What the conclusion rests on|Whether there is time to rest'],
+  ['Какой сигнал стоит воспринимать серьёзнее?|Желание действовать немедленно|Уход от разговора|Повторяющиеся сомнения|Срыв привычного ритма','Which signal deserves more attention?|An urge to act immediately|Avoiding a conversation|Repeated doubts|A disrupted routine']
+ ],
+ [
+  ['Что стоит определить перед следующим шагом?|Минимальное действие|Участников разговора|Критерий проверки|Доступное время','What should you define before the next step?|The smallest action|Who should join the conversation|A test for success|The time available'],
+  ['Как проверить результат шага?|Увидеть пробный результат|Получить обратную связь|Сверить итог с критерием|Оценить нагрузку после работы','How could you assess the result?|See a trial result|Get feedback|Compare the outcome with a criterion|Assess the workload afterwards'],
+  ['Если план не сработает, что изменишь?|Само действие|Способ обсуждения|Исходные предположения|Темп и объём работы','If the plan does not work, what would you change?|The action itself|The way you discuss it|The starting assumptions|The pace and workload']
+ ]
+].map(stage=>stage.map(pair=>pair.map(row=>row.split('|'))));
+
+const MAJOR_LENSES=[
+ ['Начни с пробной задачи без долгих обязательств|Позволь разговору начаться без готового сценария|Попробуй новый маршрут до переезда|Сделай свободный набросок без оценки|Проверь обратимый вариант первым|Попробуй обозначить одну небольшую границу','Start with a trial task without a long commitment|Let the conversation begin without a script|Try the new route before moving|Make a free sketch without judging it|Test a reversible option first|Try setting one small boundary'],
+ ['Выбери инструмент для первого рабочего шага|Сформулируй просьбу конкретно и прямо|Используй доступные средства для подготовки|Преврати идею в работающий прототип|Определи, чем можно проверить вариант|Подготовь короткую фразу для отказа','Choose a tool for the first work step|Make the request specific and direct|Use the resources available to prepare|Turn the idea into a working prototype|Identify a way to test an option|Prepare a short phrase for saying no'],
+ ['Понаблюдай за процессом до изменения правил|Обрати внимание на невысказанное, затем спроси|Собери сведения о новом месте без спешки|Дай замыслу созреть и запиши наблюдения|Отдели интуитивное ощущение от фактов|Заметь внутренний сигнал усталости до согласия','Observe the process before changing its rules|Notice what goes unsaid, then ask|Gather information about the new place without rushing|Let the idea develop and record observations|Separate an intuitive feeling from facts|Notice fatigue before agreeing to a request'],
+ ['Создай условия для постепенного роста навыка|Поддержи близость небольшим проявлением заботы|Устрой место, где можно восстановиться|Выдели пространство для развития замысла|Учти, какой вариант поддержит твои потребности|Оставь время на заботу о себе','Create conditions for gradual skill development|Support closeness with a small act of care|Set up a place where you can recover|Make room for the idea to develop|Consider which option supports your needs|Leave time to care for yourself'],
+ ['Уточни роли и критерии ответственности|Обсуди границы и взаимные обязательства|Составь порядок обязательных дел|Задай понятные рамки этапа проекта|Определи ограничения до сравнения вариантов|Назови предел своих обязательств','Clarify roles and responsibilities|Discuss boundaries and mutual commitments|Put essential tasks in order|Set clear limits for the project stage|Define constraints before comparing options|Name the limits of your commitments'],
+ ['Обратись к наставнику и проверь совет на практике|Уточни, какие общие ценности важны обоим|Узнай, как другие справлялись с переездом|Изучи приёмы мастеров и выбери один|Проверь, чьи правила влияют на выбор|Отдели собственные границы от чужих ожиданий','Ask a mentor and test the advice in practice|Clarify which shared values matter to both of you|Learn how others handled a move|Study a craft technique and try it|Check whose rules are shaping the choice|Separate your boundaries from others’ expectations'],
+ ['Сверь рабочий выбор со своими ценностями|Назови свои приоритеты и выслушай другого|Обсуди, как перемена затронет близких|Проверь, совпадает ли замысел с твоими ценностями|Назови ценность, которой нельзя поступиться|Сравни желание помочь со своими пределами','Check the work choice against your values|Name your priorities and listen to the other person|Discuss how the change affects people close to you|Check whether the idea fits your values|Name a value you cannot compromise|Weigh the wish to help against your limits'],
+ ['Выбери цель и посильный рабочий темп|Направь разговор к одной общей цели|Разбей переезд на управляемые этапы|Выбери один этап и удерживай курс|Определи цель до ускорения решения|Защити время для главного обязательства','Choose a goal and a manageable work pace|Guide the conversation towards one shared aim|Break the move into manageable stages|Choose one project stage and stay on course|Define the goal before speeding up the decision|Protect time for the main commitment'],
+ ['Ответь на сложную задачу спокойным небольшим шагом|Обозначь границу без давления|Дай себе время освоиться без принуждения|Продолжай практику без борьбы с каждой ошибкой|Проверь, можно ли выдержать неопределённость|Откажись спокойно, сохраняя уважение','Meet the difficult task with one calm step|Set a boundary without pressure|Give yourself time to settle in|Keep practising without fighting every mistake|Check whether you can tolerate some uncertainty|Decline calmly while keeping respect'],
+ ['Выдели время на самостоятельное изучение|Обдумай свои чувства перед разговором|Изучи место в собственном темпе|Поработай над одной деталью в тишине|Запиши вопросы для самостоятельной проверки|Отведи время на размышление без новых обещаний','Set aside time for independent study|Consider your feelings before the conversation|Explore the place at your own pace|Work quietly on one detail|Write down questions to check independently|Take time to reflect before making commitments'],
+ ['Оставь запасной вариант на случай смены условий|Учитывай, что настроение разговора может измениться|Предусмотри запасной маршрут|Оставь место неожиданной возможности|Отдели изменчивые условия от того, на что влияешь|Проверь, какие просьбы возникают случайно','Keep a backup option if conditions change|Allow for the conversation’s mood to shift|Plan an alternative route|Leave room for an unexpected opportunity|Separate changing conditions from what you can influence|Check which requests arise unexpectedly'],
+ ['Сравни результат с заранее выбранными критериями|Применяй одинаковые правила к обеим сторонам|Проверь условия по документам|Оцени работу по ясным критериям|Сравни последствия по одним и тем же критериям|Проверь, справедливо ли распределены обязанности','Compare the result with criteria chosen in advance|Apply the same rules to both sides|Check the conditions against the documents|Assess the work against clear criteria|Compare consequences using the same criteria|Check whether responsibilities are fairly shared'],
+ ['Посмотри на задачу с позиции другого участника|Попробуй пересказать позицию собеседника|Оцени паузу в подготовке с другой стороны|Переверни привычный взгляд на замысел|Рассмотри вариант, который раньше отвергал|Представь, что изменится, если взять паузу','View the task from another participant’s perspective|Try restating the other person’s position|Reconsider a pause in preparation|Look at the idea from a different angle|Revisit an option you previously rejected|Imagine what a pause might change'],
+
+
+ ['Заверши устаревший этап работы перед новым|Отпусти привычку, которая мешает диалогу|Отдели вещи, которые больше не нужны на новом месте|Закрой завершённую версию проекта|Убери вариант, который больше не соответствует цели|Откажись от одного устаревшего обязательства','Finish the outdated work stage before starting another|Let go of a habit that hinders dialogue|Separate belongings you will not need in the new place|Close the completed version of the project|Remove an option that no longer fits the goal|Let go of one outdated commitment'],
+ ['Согласуй темп работы с доступными силами|Поищи ритм разговора, удобный обоим|Осваивай новое место постепенно|Чередуй создание и пересмотр работы|Проверь, можно ли совместить достоинства вариантов|Чередуй обязательства и восстановление','Match the work pace to your energy|Find a conversational pace that suits you both|Get to know the new place gradually|Alternate making and reviewing the work|Check whether the options’ strengths can be combined|Alternate commitments and recovery'],
+ ['Заметь, где желание признания управляет работой|Проверь, не держится ли договорённость на чувстве долга|Отдели реальные обязательства от страха перемен|Заметь зависимость замысла от чужого одобрения|Проверь, чего требует привычная выгода|Заметь просьбы, на которые соглашаешься автоматически','Notice where the desire for recognition drives your work|Check whether an agreement relies on a sense of debt|Separate real obligations from fear of change|Notice how much the idea depends on approval|Check what a familiar benefit demands in return|Notice requests you accept automatically'],
+ ['Проверь слабое место рабочего плана|Уточни, на каком предположении возник конфликт|Подготовь запасной план на случай сбоя|Пересмотри конструкцию, если прототип не работает|Проверь предположение, от которого зависит весь выбор|Пересмотри договорённость, если нагрузка стала непосильной','Check the weakest part of the work plan|Clarify which assumption sparked the conflict|Prepare a backup plan in case of disruption|Revisit the structure if the prototype fails|Check the assumption on which the choice depends|Revisit an agreement if the workload has become unmanageable'],
+ ['Свяжи далёкую рабочую цель с ближайшим шагом|Назови надежду, которую хочешь разделить|Опиши, что хочешь найти в новом месте|Запиши образ проекта и выбери первый шаг|Сверь варианты с желаемым будущим|Оставь время для того, что тебя вдохновляет','Connect a distant work goal to a near-term step|Name a hope you want to share|Describe what you hope to find in the new place|Write down the vision and choose a first step|Compare the options with the future you want|Leave time for what inspires you'],
+ ['Отдели рабочие догадки от проверенных требований|Спроси о смысле слов, которые тебя тревожат|Проверь неизвестные условия нового места|Запиши тревожащую деталь и проверь её в черновике|Отдели опасение от сведений о варианте|Уточни просьбу, прежде чем предполагать худшее','Separate work assumptions from verified requirements|Ask what the troubling words meant|Check the unknown conditions of the new place|Note the troubling detail and test it in a draft|Separate a worry from the facts about an option|Clarify the request before assuming the worst'],
+ ['Отметь понятный результат работы|Скажи, что радует тебя в общении|Найди в новом месте то, что уже радует|Покажи удачную часть проекта|Назови достоинства вариантов открыто|Заметь, какие обязательства приносят радость','Recognise a clear work result|Say what you enjoy about the relationship|Find something you already enjoy in the new place|Show the part of the project that works|Name the strengths of the options openly|Notice which commitments bring joy'],
+ ['Пересмотри прошлый опыт перед новой задачей|Вернись к разговору, который остался незавершённым|Подведи итог прежнему этапу жизни|Посмотри, чему научила предыдущая версия|Учти прошлый опыт без самоупрёков|Пересмотри обещания, данные раньше','Review past experience before a new task|Return to an unfinished conversation|Take stock of the previous chapter|Consider what the previous version taught you|Use past experience without self-blame|Reconsider commitments you made earlier'],
+ ['Собери результаты этапа в единое целое|Подведи итог договорённостям вместе|Заверши дела на старом месте|Собери части проекта в готовую работу|Посмотри на последствия выбора в целом|Сверь обязательства с общей картиной жизни','Bring the results of the work stage together|Sum up the agreements together|Finish tasks at the old location|Bring the parts of the project into a finished work|Consider the overall consequences of the choice|Review your commitments in the context of your life']
+].map(pair=>pair.map(row=>row.split('|')));
+
+const BRIDGES=[
+ [
+  ['Небольшой эксперимент может помочь проверить решимость без лишних обязательств.','A small experiment can test your resolve without a large commitment.'],
+  ['Обсуди первый шаг с теми, кого он касается.','Discuss the first step with those it affects.'],
+  ['Перед действием проверь ключевое предположение.','Check the key assumption before acting.'],
+  ['Соотнеси темп действий с доступным временем.','Match the pace of action to the time available.']
+ ],
+ [
+  ['Переведи договорённость в один конкретный шаг.','Turn the agreement into one concrete step.'],
+  ['Поддержка полезна, пока у каждого остаётся право сказать «нет».','Support works best when everyone can still say no.'],
+  ['Уточни, одинаково ли вы поняли сказанное.','Check that you both understood what was said in the same way.'],
+  ['Проверь, можно ли поддерживать такой способ общения долго.','Check whether this way of communicating is sustainable.']
+ ],
+ [
+  ['Проверь идею небольшим действием.','Test the idea with a small action.'],
+  ['Обсуди вывод с человеком, которого он затрагивает.','Discuss the conclusion with someone it affects.'],
+  ['Остановись на проверяемом критерии, чтобы не застрять в сомнениях.','Choose a testable criterion to avoid getting stuck in doubt.'],
+  ['Ограничь время на проверку и запиши результат.','Set a time limit for the check and record the result.']
+ ],
+ [
+  ['Начни с посильного действия, сохранив запас сил.','Start with a manageable action while keeping some energy in reserve.'],
+  ['Обсуди, как распределить повседневные обязательства.','Discuss how to share everyday commitments.'],
+  ['Проверь, хватает ли времени и средств на выбранный план.','Check whether the plan fits your time and resources.'],
+  ['Выбери устойчивый ритм и заранее назначь момент пересмотра.','Choose a sustainable pace and a time to review it.']
+ ]
+];
+function contextLens(card,index,scenario,l){
+ if(card.kind==='major') return scenario<6?MAJOR_LENSES[index][l][scenario]:EXTRA_LENSES[index][l][scenario-6];
+ return SCENARIOS[scenario].focus[card.suit][l];
+}
+
+const EXTRA_SCENARIOS=[
+ {
+  id:'rest',name:['Отдых и восстановление','Rest and recovery'],
+  rows:[
+   ['Что мешает тебе отдохнуть?|Не могу остановить дела|Сложно попросить тишины|Не понимаю, что меня утомляет|Не хватает свободного времени','What gets in the way of rest?|I keep doing tasks|I find it hard to ask for quiet|I cannot tell what tires me|I have too little free time'],
+   ['Что могло бы облегчить отдых?|Закончить одно дело|Попросить о помощи|Заметить источник усталости|Оставить свободный вечер','What might make rest easier?|Finish one task|Ask for help|Notice what drains me|Leave an evening free'],
+   ['Что легко упустить?|Желание успеть всё|Чужие ожидания|Привычку всё анализировать|Накопленную усталость','What is easy to overlook?|The urge to do everything|Other people’s expectations|The habit of analysing everything|Accumulated fatigue'],
+   ['Что попробуешь дальше?|Отложить необязательное дело|Обозначить время без звонков|Записать, что утомляет|Запланировать паузу','What could you try next?|Put off a non-essential task|Set a no-calls period|Note what drains me|Schedule a break']
+  ],
+  focus:[['Отложи одно необязательное дело','Put off one non-essential task'],['Попроси близких оставить время для тишины','Ask those close to you for some quiet time'],['Запиши, какие занятия забирают силы','Note which activities drain your energy'],['Оставь в расписании время для отдыха','Leave time for rest in your schedule']]
+ },
+ {
+  id:'speaking',name:['Выступление и аудитория','Speaking to an audience'],
+  rows:[
+   ['Что важнее перед выступлением?|Начать уверенно|Найти контакт с залом|Ясно изложить мысль|Уложиться во время','What matters before a talk?|Starting confidently|Connecting with the audience|Explaining the idea clearly|Finishing on time'],
+   ['Что поможет подготовиться?|Проговорить вступление|Показать план слушателю|Проверить примеры|Распределить время','What could help you prepare?|Rehearse the opening|Show the plan to a listener|Check the examples|Allocate the time'],
+   ['Что может помешать выступлению?|Слишком быстрый старт|Потеря контакта с залом|Неясный переход|Нехватка времени','What might hinder the talk?|Starting too fast|Losing the audience’s attention|An unclear transition|Running out of time'],
+   ['Какой шаг стоит сделать?|Записать пробное вступление|Попросить слушателя об отклике|Сформулировать главный тезис|Проверить длительность репетиции','What step could you take?|Record a practice opening|Ask a listener for feedback|State the main point|Time the rehearsal']
+  ],
+  focus:[['Проговори вступление вслух один раз','Say the opening aloud once'],['Попроси слушателя пересказать главную мысль','Ask a listener to restate the main point'],['Сформулируй главную мысль одним предложением','State the main idea in one sentence'],['Засеки время репетиции','Time a rehearsal']]
+ },
+ {
+  id:'home',name:['Дом и повседневные дела','Home and everyday tasks'],
+  rows:[
+   ['Что сейчас важнее в домашних делах?|Начать накопившуюся задачу|Распределить обязанности|Разобраться в порядке дел|Освободить время','What matters most in everyday tasks?|Start a neglected task|Share responsibilities|Work out the order of tasks|Free up time'],
+   ['Что поможет навести порядок?|Сделать одно дело|Договориться о помощи|Составить короткий список|Выбрать удобный график','What could bring order to the tasks?|Do one task|Arrange some help|Make a short list|Choose a workable schedule'],
+   ['Что может усложнить быт?|Попытка сделать всё сразу|Неясные договорённости|Забытые задачи|Перегруженный график','What could make home life harder?|Trying to do everything at once|Unclear agreements|Forgotten tasks|An overloaded schedule'],
+   ['Что попробуешь первым?|Закончить одну задачу|Обсудить распределение дел|Уточнить приоритеты|Запланировать отдых между делами','What might you try first?|Finish one task|Discuss the division of tasks|Clarify priorities|Plan breaks between tasks']
+  ],
+  focus:[['Заверши одну небольшую домашнюю задачу','Finish one small household task'],['Обсуди распределение обязанностей','Discuss how to share the responsibilities'],['Расставь задачи по приоритету','Put the tasks in priority order'],['Оставь в графике время для пауз','Leave room for breaks in the schedule']]
+ },
+ {
+  id:'budget',name:['Повседневный бюджет','Everyday budgeting'],
+  rows:[
+   ['Что важнее прояснить в бюджете?|Отложить необязательную покупку|Обсудить общие расходы|Проверить записи о тратах|Оставить запас на обязательное','What is most useful to clarify in a budget?|Delay an optional purchase|Discuss shared expenses|Check spending records|Reserve funds for essentials'],
+   ['Что поможет разобраться с расходами?|Проверить одну покупку|Сверить общие договорённости|Собрать данные о тратах|Разделить расходы по неделям','What might clarify your spending?|Review one purchase|Check shared agreements|Gather spending records|Break expenses down by week'],
+   ['Что легко недооценить?|Импульсивные покупки|Общие ожидания|Пропущенные платежи|Регулярные расходы','What is easy to underestimate?|Impulse purchases|Shared expectations|Missed payments|Recurring expenses'],
+   ['Что можно сделать дальше?|Взять паузу перед покупкой|Обсудить общий платёж|Сверить выписку с записями|Отметить обязательные расходы','What could you do next?|Pause before a purchase|Discuss a shared payment|Compare a statement with your records|List essential expenses']
+  ],
+  focus:[['Отложи необязательную покупку до повторной проверки','Delay an optional purchase until you have reviewed it'],['Согласуй общие расходы с теми, кого они касаются','Review shared expenses with the people involved'],['Сверь записи с выпиской по счёту','Compare your records with your bank statement'],['Отметь обязательные расходы на ближайшую неделю','List essential expenses for the coming week']]
+ }
+];
+SCENARIOS.push(...EXTRA_SCENARIOS.map(s=>({...s,rows:s.rows.map(pair=>pair.map(row=>row.split('|')))})));
+SCENARIO_WEIGHTS.push([1,1,1,3],[2,2,2,1],[1,1,2,3],[0,1,3,3]);
+
+const EXTRA_LENSES=[
+ ['Начни отдых без строгого плана|Попробуй новое вступление|Упрости одно домашнее дело|Проверь небольшую покупку без обязательств','Try resting without a strict plan|Try a new opening|Simplify one household task|Review a small purchase without committing'],
+ ['Подбери занятие, которое помогает переключиться|Используй доступные средства для репетиции|Выбери инструмент для одной задачи|Раздели расходы по назначению','Choose an activity that helps you switch off|Use the tools available for rehearsal|Choose a tool for one task|Group expenses by purpose'],
+ ['Заметь, что мешает расслабиться|Понаблюдай за реакцией пробного слушателя|Проверь, чего требует привычный распорядок|Отдели тревогу о тратах от записей','Notice what keeps you from relaxing|Observe a practice listener’s response|Check what the routine actually requires|Separate worries about spending from the records'],
+ ['Создай спокойное место для отдыха|Поддержи контакт с аудиторией|Сделай домашнее пространство удобнее|Оставь место для необходимых расходов','Create a calm place to rest|Support contact with the audience|Make the home more comfortable|Allow for essential expenses'],
+ ['Заранее выдели время без обязательств|Уточни регламент выступления|Распредели домашние обязанности|Отдели обязательные расходы от остальных','Set aside time without commitments|Clarify the speaking time limit|Share the household duties|Separate essential expenses from the rest'],
+ ['Узнай, как другие организуют отдых|Изучи один приём опытного оратора|Проверь полезность привычных домашних правил|Сверь привычные траты со своими целями','Learn how others make time for rest|Study one technique used by experienced speakers|Check whether familiar household rules help|Compare habitual spending with your goals'],
+ ['Сверь планы отдыха со своими потребностями|Выбери тезис, который тебе важен|Обсуди общие домашние приоритеты|Сверь покупку со своими приоритетами','Check rest plans against your needs|Choose a point you genuinely care about|Discuss shared household priorities|Check a purchase against your priorities'],
+ ['Выбери посильный темп восстановления|Разбей выступление на короткие части|Выполняй домашние дела по одному|Определи недельный предел расходов','Choose a manageable pace for recovery|Break the talk into short sections|Do household tasks one at a time|Set a weekly spending limit'],
+ ['Не требуй от себя мгновенного отдыха|Продолжи спокойно после ошибки|Откажись от лишней задачи без давления|Сделай паузу перед импульсивной покупкой','Allow rest to take time|Continue calmly after a mistake|Decline an extra task without pressure|Pause before an impulse purchase'],
+ ['Выдели время для тихого отдыха|Порепетируй вступление наедине|Обдумай порядок дел в тишине|Самостоятельно проверь записи о расходах','Set aside time for quiet rest|Rehearse the opening alone|Think through the task order in peace|Review spending records independently'],
+ ['Оставь запасной способ отдохнуть|Подготовь запасной пример для зала|Предусмотри сбой привычного графика|Оставь запас на непредвиденные траты','Keep an alternative way to rest|Prepare a backup example for the audience|Allow for a disrupted schedule|Leave a margin for unexpected expenses'],
+ ['Сравни нагрузку и время на отдых|Проверь тезисы по единым критериям|Справедливо распредели обязанности|Сравни расходы с заранее выбранным пределом','Compare demands with time for rest|Check the claims against consistent criteria|Share duties fairly|Compare expenses with a limit chosen in advance'],
+ ['Попробуй иначе взглянуть на паузу|Посмотри на тему глазами слушателя|Пересмотри порядок привычных дел|Отложи решение о покупке до проверки','Look at a pause from another angle|See the topic through a listener’s eyes|Reconsider the usual order of tasks|Delay a purchase decision until you have checked it'],
+ ['Заверши одно дело и отпусти остальные до завтра|Убери устаревший пример из выступления|Откажись от ненужной домашней привычки|Пересмотри расход, который потерял смысл','Finish one task and leave the rest until tomorrow|Remove an outdated example from the talk|Let go of an unhelpful household habit|Review an expense that no longer serves you'],
+ ['Чередуй активный и спокойный отдых|Чередуй объяснения с примерами|Чередуй дела с короткими паузами|Распредели необязательные траты по неделям','Alternate active and quiet rest|Alternate explanations with examples|Alternate tasks with short breaks|Spread optional spending across weeks'],
+ ['Заметь, почему продолжаешь работать без пауз|Проверь зависимость от одобрения зала|Заметь привычку брать все дела на себя|Проверь, какие покупки стали автоматическими','Notice why you keep working without breaks|Check how much you rely on audience approval|Notice the habit of taking on every task|Notice which purchases have become automatic'],
+ ['Пересмотри план, если отдых снова превращается в работу|Проверь слабый переход в выступлении|Измени порядок дел, если он не работает|Проверь, выдержит ли бюджет пропущенный платёж','Revisit the plan if rest becomes work again|Check the weakest transition in the talk|Change the order if it is not working|Check whether the budget can absorb a missed payment'],
+ ['Свяжи желаемый отдых с ближайшей паузой|Назови мысль, которой хочешь вдохновить зал|Опиши, каким хочешь видеть дом|Свяжи цель накоплений с небольшим шагом','Connect the rest you want to the next break|Name the idea you want to inspire the audience with|Describe the home routine you would like|Connect a savings goal to a small step'],
+ ['Отдели усталость от догадок о её причине|Проверь тревожащую деталь репетиции|Уточни причину сбоя в домашних делах|Отдели опасение о тратах от фактов','Separate fatigue from guesses about its cause|Check the detail that worries you in rehearsal|Clarify what disrupted the household routine|Separate a worry about spending from the facts'],
+ ['Заметь, какой отдых уже приносит радость|Покажи ясную и удачную часть выступления|Отметь дело, которое удалось закончить|Заметь, какие траты действительно радуют','Notice which kind of rest already brings joy|Show the clearest part of the talk|Recognise a task you have finished|Notice which expenses genuinely bring joy'],
+ ['Вспомни, что помогало восстанавливаться раньше|Пересмотри опыт предыдущих выступлений|Учти прошлый опыт при планировании быта|Посмотри на прошлые траты без самообвинений','Recall what helped you rest before|Review your experience of earlier talks|Use past experience when planning tasks|Review past spending without self-blame'],
+ ['Подведи итог тому, что помогло отдохнуть|Собери части выступления в цельный рассказ|Заверши накопившиеся домашние задачи по плану|Сведи обязательные и свободные расходы вместе','Sum up what helped you rest|Bring the parts of the talk into a coherent whole|Finish the planned household tasks|Review essential and discretionary spending together']
+].map(pair=>pair.map(row=>row.split('|')));
+
+</script>
+<script>
 // Геометрические эмблемы для авторских карт.
 const EMBLEMS = [
   '<path d="M-25 23 L0 -30 25 23Z M0 -30 V23 M-15 3 H15"/><circle cx="0" cy="-12" r="5"/>',
@@ -540,6 +1001,13 @@ function cardArt(index = null, language = 'ru') {
   }).join('');
   const stars = [[55,90],[265,91],[68,149],[251,145],[53,285],[268,286],[86,69],[234,66],[78,329],[241,331]].map(([x,y]) =>
     '<path d="M'+x+' '+(y-5)+' l2 4 4 1 -4 2 -2 5 -2 -5 -4 -2 4 -1Z"/>').join('');
+  // Printed circuit traces vary by card. The card back remains the Oraculum design.
+  const traces=index===null?'':Array.from({length:12},(_,i)=>{
+    const angle=(i*30+(index%7)*2)*Math.PI/180, start=98+(index+i)%5*2;
+    const x=160+Math.cos(angle)*start,y=213+Math.sin(angle)*start;
+    const dx=Math.cos(angle)*13,dy=Math.sin(angle)*13, bend=(index+i)%2?7:-7;
+    return '<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' l'+dx.toFixed(1)+' '+dy.toFixed(1)+' h'+bend+'"/><circle cx="'+(x+dx+bend).toFixed(1)+'" cy="'+(y+dy).toFixed(1)+'" r="2"/>';
+  }).join('');
   const minor = index !== null && CARDS[index].kind === 'minor';
   const accent = minor ? SUITS[CARDS[index].suit].color : '#e2bc84';
   const symbol = index === null ? '<path d="M-39 0 Q0 -34 39 0 Q0 34 -39 0Z"/><circle r="15"/><circle r="5"/>' : minor ? minorSymbol(CARDS[index]) : EMBLEMS[index];
@@ -558,6 +1026,7 @@ function cardArt(index = null, language = 'ru') {
     '<path d="M83 300 Q160 268 237 300 Q160 333 83 300Z M96 300 Q160 282 224 300 Q160 318 96 300Z M91 125 Q160 98 229 125"/>'+
     '<path d="M23 39 34 24 45 39 34 54Z M275 39 286 24 297 39 286 54Z M23 411 34 396 45 411 34 426Z M275 411 286 396 297 411 286 426Z"/></g>'+
     '<g fill="#d9b786">'+stars+'<path d="M160 64 163 76 175 79 163 82 160 94 157 82 145 79 157 76Z M160 288 163 297 172 300 163 303 160 312 157 303 148 300 157 297Z"/></g>'+
+    '<g fill="none" stroke="#b69476" stroke-width=".8" opacity=".8">'+traces+'</g>'+
     '<g transform="translate(160 213)" stroke="'+accent+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">'+symbol+'</g>'+
     '<g fill="#e1bd89" text-anchor="middle" font-family="Georgia,serif"><text x="160" y="43" font-size="17" letter-spacing="3">'+numeral+'</text>'+
     '<text x="160" y="390" font-size="'+(minor ? '10' : '12')+'" letter-spacing="'+(minor ? '1' : '2')+'">'+name+'</text><text x="160" y="414" font-size="12">✦</text></g></svg>';
@@ -568,7 +1037,9 @@ function cardArt(index = null, language = 'ru') {
 // Детерминированный подбор по совпадениям с авторскими профилями.
 const engineData = typeof module !== 'undefined' && module.exports ? require('./data.js') : { CARDS, STAGES };
 const fastData = typeof module !== 'undefined' && module.exports ? require('./fast-data.js') : { FAST_STAGES, FAST_CODES };
-function stagesFor(mode = 'detailed') {
+const readingData = typeof module !== 'undefined' && module.exports ? require('./reading-data.js') : { isContextMode, scenarioStages, contextSelect };
+function stagesFor(mode = 'detailed', scenario = 0, language = 'ru') {
+  if (readingData.isContextMode(mode)) return readingData.scenarioStages(mode,scenario,language);
   return mode === 'fast' ? fastData.FAST_STAGES : engineData.STAGES;
 }
 // Близость разных вариантов используется только при равных основных баллах.
@@ -586,7 +1057,8 @@ function answerWeight(stage,index) {
   // Индексы вопросов начинаются с нуля. В подробных этапах по 2 балла дают вопросы 1, 2 и 5.
   return stage === 0 ? (index === 2 ? 3 : 2) : (index < 2 || index === 4 ? 2 : 1);
 }
-function selectCard(stage, answers, excluded = [], mode = 'detailed') {
+function selectCard(stage, answers, excluded = [], mode = 'detailed', scenario = 0) {
+  if (readingData.isContextMode(mode)) return readingData.contextSelect(engineData.CARDS,stage,answers,excluded,mode,scenario);
   const fast = mode === 'fast';
   const weights = answers.map((_,i) => fast ? (stage === 0 && i === 2 ? 3 : stage === 0 ? 2 : 1) : answerWeight(stage,i));
   const ranked = engineData.CARDS.map((card,index) => {
@@ -614,16 +1086,17 @@ function selectCard(stage, answers, excluded = [], mode = 'detailed') {
     tied: ranked.filter(item => item.score === best.score && item.affinity === best.affinity).length,
     max: weights.reduce((a,b) => a+b,0) };
 }
-function makeSpread(answers, mode = 'detailed') {
+function makeSpread(answers, mode = 'detailed', scenario = 0) {
   const results = [];
   for (let stage=0; stage<engineData.STAGES.length; stage++) {
-    results.push(selectCard(stage, answers[stage], results.map(r => r.index), mode));
+    results.push(selectCard(stage, answers[stage], results.map(r => r.index), mode, scenario));
   }
   return results;
 }
-function validAnswers(answers, mode = 'detailed') {
-  return ['fast','detailed'].includes(mode) && Array.isArray(answers) && answers.length === stagesFor(mode).length &&
-    stagesFor(mode).every((s,i) => Array.isArray(answers[i]) && answers[i].length === s.questions.length &&
+function validAnswers(answers, mode = 'detailed', scenario = 0) {
+  if (readingData.isContextMode(mode) && (!Number.isInteger(scenario) || scenario<0 || scenario>=(mode==='situational'?6:10))) return false;
+  return ['fast','detailed','situational','advanced'].includes(mode) && Array.isArray(answers) && answers.length === stagesFor(mode,scenario).length &&
+    stagesFor(mode,scenario).every((s,i) => Array.isArray(answers[i]) && answers[i].length === s.questions.length &&
       s.questions.every((q,j) => Number.isInteger(answers[i][j]) && answers[i][j] >= 0 && answers[i][j] < q[2].length));
 }
 function formatPoints(value) {
@@ -1077,154 +1550,136 @@ const AUDIO_ASSETS = {"music":"UklGRlyJXgBXQVZFZm10IBAAAAABAAIAIlYAAIhYAQAEABAAZ
 
 </script>
 <script>
-// Audio controls and playback. All audio is embedded; no network requests.
-const Soundscape = (() => {
-  let context=null, decoded=null, enabled=false, loop=null, loopGain=null, lastHover=0;
-  const effects=new Set();
-  let volumes={music:0.28, effects:0.32};
-  try {
-    const saved=JSON.parse(localStorage.getItem('gadalovo.audio.volumes.v1') || 'null');
-    if(saved) for(const key of ['music','effects']) if(Number.isFinite(saved[key])) volumes[key]=Math.max(0,Math.min(1,saved[key]));
-  } catch { /* Storage may be unavailable for local files. */ }
-  const bytes = base64 => {
-    const binary=atob(base64), data=new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++) data[i]=binary.charCodeAt(i);
-    return data.buffer;
-  };
-  function prepare() {
-    if(!decoded) decoded=Promise.all(['music','hover','select'].map(k => context.decodeAudioData(bytes(AUDIO_ASSETS[k]))))
-      .then(([music,hover,select]) => ({music,hover,select})).catch(error => { decoded=null; throw error; });
-    return decoded;
-  }
-  async function enable() {
-    const AudioContextClass=window.AudioContext || window.webkitAudioContext;
-    if(!AudioContextClass) throw Error('Web Audio недоступен');
-    if(!context) context=new AudioContextClass();
-    enabled=true;
-    try {
-      // Resume during the user gesture, before awaiting decoding.
-      const resumed=context.resume();
-      await resumed;
-      const buffers=await prepare();
-      if(!enabled) return false;
-      if(!loop) {
-        loop=context.createBufferSource(); loop.buffer=buffers.music; loop.loop=true;
-        loopGain=context.createGain(); loopGain.gain.setValueAtTime(0,context.currentTime);
-        loopGain.gain.linearRampToValueAtTime(volumes.music,context.currentTime+0.08);
-        loop.connect(loopGain); loopGain.connect(context.destination); loop.start();
-      }
-      return true;
-    } catch(error) { enabled=false; throw error; }
-  }
-  function disable() {
-    enabled=false;
-    if(loop) {
-      const oldLoop=loop, oldGain=loopGain, now=context.currentTime;
-      oldGain.gain.cancelScheduledValues(now); oldGain.gain.setTargetAtTime(0,now,0.012);
-      oldLoop.onended=() => { oldLoop.disconnect(); oldGain.disconnect(); };
-      try { oldLoop.stop(now+0.06); } catch { oldLoop.disconnect(); oldGain.disconnect(); }
-      loop=null; loopGain=null;
-    }
-    for(const source of effects) { try { source.stop(); } catch {} }
-    effects.clear();
-  }
-  function effect(kind) {
-    if(!enabled || !context || context.state!=='running' || !decoded) return;
-    if(kind==='hover') {
-      const now=performance.now();
-      if(now-lastHover<100) return;
-      lastHover=now;
-    }
-    decoded.then(buffers => {
-      if(!enabled || context.state!=='running') return;
-      const source=context.createBufferSource(), gain=context.createGain();
-      source.buffer=buffers[kind==='advance'?'select':kind];
-      if(kind==='advance') source.playbackRate.value=0.68;
-      gain.gain.value=volumes.effects*(kind==='hover'?0.45:kind==='advance'?0.95:0.8);
-      source.connect(gain); gain.connect(context.destination); effects.add(source);
-      source.onended=() => { effects.delete(source); source.disconnect(); gain.disconnect(); };
-      source.start();
-    }).catch(() => {});
-  }
-  function setVolume(kind,value) {
-    if(!['music','effects'].includes(kind) || !Number.isFinite(value)) return;
-    volumes[kind]=Math.max(0,Math.min(1,value));
-    if(kind==='music' && loopGain) loopGain.gain.setTargetAtTime(volumes.music,context.currentTime,0.03);
-    try { localStorage.setItem('gadalovo.audio.volumes.v1',JSON.stringify(volumes)); } catch {}
-  }
-  document.addEventListener('visibilitychange',() => {
-    if(!context || !enabled) return;
-    if(document.hidden && context.state==='running') context.suspend().catch(() => {});
-    else if(!document.hidden && context.state==='suspended') context.resume().catch(() => {});
+// Embedded audio. Browser autoplay policies may delay playback until a user gesture.
+const Soundscape=(()=>{
+ let context=null,decoded=null,loop=null,loopGain=null,enabled=false,lastHover=0,starting=null;
+ const effects=new Set(), channels={music:true,effects:true};
+ let volumes={music:0.28,effects:0.32};
+ try {
+  const saved=JSON.parse(localStorage.getItem('gadalovo.audio.volumes.v1')||'null');
+  if(saved) for(const key of Object.keys(volumes))if(Number.isFinite(saved[key]))volumes[key]=Math.max(0,Math.min(1,saved[key]));
+ } catch {}
+ const bytes=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;};
+ function prepare(){
+  if(!decoded)decoded=Promise.all(['music','hover','select'].map(k=>context.decodeAudioData(bytes(AUDIO_ASSETS[k]))))
+   .then(([music,hover,select])=>({music,hover,select})).catch(e=>{decoded=null;throw e;});
+  return decoded;
+ }
+ function stopLoop(){
+  if(!loop)return;
+  const source=loop,gain=loopGain,now=context.currentTime;
+  loop=null;loopGain=null;
+  gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,0.012);
+  source.onended=()=>{source.disconnect();gain.disconnect();};
+  try{source.stop(now+0.06);}catch{source.disconnect();gain.disconnect();}
+ }
+ function startLoop(buffers){
+  if(!channels.music||loop||context.state!=='running')return;
+  loop=context.createBufferSource();loop.buffer=buffers.music;loop.loop=true;
+  loopGain=context.createGain();loopGain.gain.setValueAtTime(0,context.currentTime);
+  loopGain.gain.linearRampToValueAtTime(volumes.music,context.currentTime+0.08);
+  loop.connect(loopGain);loopGain.connect(context.destination);loop.start();
+ }
+ function stopEffects(){for(const source of effects){try{source.stop();}catch{}}effects.clear();}
+ function enable(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return Promise.reject(Error('Web Audio unavailable'));
+  if(!context)context=new AudioContextClass();
+  enabled=channels.music||channels.effects;
+  if(!enabled)return Promise.resolve(false);
+  // Call resume synchronously on every gesture, even if an earlier autoplay attempt is pending.
+  const resume=context.resume();
+  const task=Promise.all([resume,prepare()]).then(([,buffers])=>{
+   if(enabled)startLoop(buffers);
+   return enabled&&context.state==='running';
   });
-  return {enable,disable,effect,setVolume,getVolumes:() => ({...volumes}),isEnabled:() => enabled,
-    isRunning:() => Boolean(enabled && loop && context?.state==='running')};
+  starting=task;
+  return task.finally(()=>{if(starting===task)starting=null;});
+ }
+ function disable(){enabled=false;stopLoop();stopEffects();}
+ function setChannel(kind,value){
+  if(!(kind in channels))return Promise.resolve(false);
+  channels[kind]=Boolean(value);
+  enabled=channels.music||channels.effects;
+  if(!channels.music)stopLoop();
+  if(!channels.effects)stopEffects();
+  if(!enabled){disable();return Promise.resolve(false);}
+  return enable();
+ }
+ function effect(kind){
+  if(!enabled||!channels.effects||!context||context.state!=='running'||!decoded)return;
+  if(kind==='hover'){const now=performance.now();if(now-lastHover<100)return;lastHover=now;}
+  decoded.then(buffers=>{
+   if(!enabled||!channels.effects||context.state!=='running')return;
+   const source=context.createBufferSource(),gain=context.createGain();
+   source.buffer=buffers[kind==='advance'?'select':kind];
+   if(kind==='advance')source.playbackRate.value=0.68;
+   gain.gain.value=volumes.effects*(kind==='hover'?0.45:kind==='advance'?0.95:0.8);
+   source.connect(gain);gain.connect(context.destination);effects.add(source);
+   source.onended=()=>{effects.delete(source);source.disconnect();gain.disconnect();};source.start();
+  }).catch(()=>{});
+ }
+ function setVolume(kind,value){
+  if(!(kind in volumes)||!Number.isFinite(value))return;
+  volumes[kind]=Math.max(0,Math.min(1,value));
+  if(kind==='music'&&loopGain)loopGain.gain.setTargetAtTime(volumes.music,context.currentTime,0.03);
+  try{localStorage.setItem('gadalovo.audio.volumes.v1',JSON.stringify(volumes));}catch{}
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(!context||!enabled)return;
+  if(document.hidden&&context.state==='running')context.suspend().catch(()=>{});
+  else if(!document.hidden&&context.state==='suspended')enable().catch(()=>{});
+ });
+ return {enable,disable,effect,setChannel,setVolume,getVolumes:()=>({...volumes}),
+  getChannels:()=>({...channels}),isEnabled:()=>enabled,isRunning:()=>Boolean(enabled&&context?.state==='running')};
 })();
 
-const soundToggle=document.getElementById('sound-toggle');
-const soundLabel=document.getElementById('sound-label');
+const audioButtons={music:document.getElementById('music-toggle'),effects:document.getElementById('effects-toggle')};
 const soundStatus=document.getElementById('sound-status');
-let soundStatusKey='';
-let soundWanted=true;
-try { soundWanted=localStorage.getItem('gadalovo.audio.enabled.v1')!=='false'; } catch {}
-function updateSoundLabel() {
-  soundLabel.textContent=soundWanted
-    ? Soundscape.isRunning() ? I18n.text('Выключить звук') : I18n.text('Запустить звук')
-    : I18n.text('Включить звук');
-  soundToggle.setAttribute('aria-pressed',String(soundWanted));
+let audioStatus='';
+const audioLabels={
+ music:[['Выключить музыку','Включить музыку'],['Turn music off','Turn music on']],
+ effects:[['Выключить звуковые эффекты','Включить звуковые эффекты'],['Turn sound effects off','Turn sound effects on']]
+};
+function refreshSoundLanguage(){
+ const channels=Soundscape.getChannels(),en=document.documentElement.lang==='en'?1:0;
+ for(const kind of ['music','effects']){
+  const b=audioButtons[kind],label=audioLabels[kind][en][channels[kind]?0:1];
+  b.setAttribute('aria-pressed',String(channels[kind]));b.setAttribute('aria-label',label);b.title=label;
+ }
+ soundStatus.textContent=audioStatus?(en?'Playback may wait for a click or tap.':'Воспроизведение может начаться после нажатия или касания.'):'';
 }
-function refreshSoundLanguage() {
-  updateSoundLabel();
-  soundStatus.textContent=soundStatusKey?I18n.text(soundStatusKey):'';
+function startAudio(){
+ if(!Soundscape.isEnabled())return;
+ Soundscape.enable().then(r=>{audioStatus=!r;refreshSoundLanguage();}).catch(()=>{audioStatus=true;refreshSoundLanguage();});
 }
-async function startSound() {
-  if(!soundWanted) return;
-  try {
-    await Soundscape.enable();
-    if(soundWanted && Soundscape.isRunning()) {
-      soundStatusKey=''; refreshSoundLanguage();
-    } else if(soundWanted) {
-      soundStatusKey='Браузер ждёт действия. Нажми «Запустить звук», чтобы начать воспроизведение.';
-      refreshSoundLanguage();
-    }
-  } catch {
-    if(soundWanted) {
-      soundStatusKey='Звук не запустился. Нажми «Запустить звук» ещё раз или проверь настройки браузера.';
-      refreshSoundLanguage();
-    }
-  }
+for(const kind of ['music','effects']){
+ let wanted=true;
+ try{const saved=localStorage.getItem('gadalovo.audio.'+kind+'.v2');wanted=saved===null?localStorage.getItem('gadalovo.audio.enabled.v1')!=='false':saved!=='false';}catch{}
+ // Restore without changing the other channel. A blocked resume is harmless.
+ if(!wanted)Soundscape.setChannel(kind,false).catch(()=>{});
+ audioButtons[kind].addEventListener('click',()=>{
+  const next=!Soundscape.getChannels()[kind];
+  try{localStorage.setItem('gadalovo.audio.'+kind+'.v2',String(next));}catch{}
+  audioStatus='';Soundscape.setChannel(kind,next).then(()=>refreshSoundLanguage()).catch(()=>{audioStatus=true;refreshSoundLanguage();});
+  refreshSoundLanguage();
+ });
 }
-updateSoundLabel();
-// The browser may defer playback until the first user gesture.
-if(soundWanted) startSound();
-document.addEventListener('pointerdown',event => {
-  if(soundWanted && !soundToggle.contains(event.target) && !Soundscape.isRunning()) startSound();
-},true);
-document.addEventListener('keydown',event => {
-  if(soundWanted && !soundToggle.contains(event.target) && !Soundscape.isRunning()) startSound();
-},true);
-soundToggle.addEventListener('click',() => {
-  if(soundWanted && !Soundscape.isRunning()) {
-    // Use this gesture to start playback when the browser deferred autoplay.
-    soundStatusKey=''; refreshSoundLanguage(); startSound(); return;
-  }
-  soundWanted=!soundWanted;
-  try { localStorage.setItem('gadalovo.audio.enabled.v1',String(soundWanted)); } catch {}
-  soundStatusKey=''; refreshSoundLanguage();
-  if(soundWanted) startSound(); else Soundscape.disable();
+refreshSoundLanguage();
+startAudio();
+// Some browsers leave resume() pending until a gesture.
+setTimeout(()=>{if(Soundscape.isEnabled()&&!Soundscape.isRunning()){audioStatus=true;refreshSoundLanguage();}},700);
+document.addEventListener('pointerdown',()=>{if(!Soundscape.isRunning())startAudio();},true);
+document.addEventListener('keydown',()=>{if(!Soundscape.isRunning())startAudio();},true);
+function optionFrom(target){return target instanceof Element?target.closest('[data-option], [data-mode], [data-scenario]'):null;}
+document.addEventListener('pointerover',event=>{
+ const option=optionFrom(event.target);
+ if(event.pointerType==='mouse'&&option&&!(event.relatedTarget instanceof Node&&option.contains(event.relatedTarget)))Soundscape.effect('hover');
 });
-function optionFrom(target) { return target instanceof Element ? target.closest('[data-option], [data-mode]') : null; }
-document.addEventListener('pointerover',event => {
-  const option=optionFrom(event.target);
-  if(event.pointerType==='mouse' && option && !(event.relatedTarget instanceof Node && option.contains(event.relatedTarget))) Soundscape.effect('hover');
-});
-document.addEventListener('focusin',event => {
-  const option=optionFrom(event.target);
-  if(option && option.matches(':focus-visible')) Soundscape.effect('hover');
-});
-document.addEventListener('click',event => {
-  if(event.target instanceof Element && event.target.closest('#next, #continue, #restart, #share')) Soundscape.effect('advance');
-  else if(optionFrom(event.target)) Soundscape.effect('select');
+document.addEventListener('focusin',event=>{const option=optionFrom(event.target);if(option&&option.matches(':focus-visible'))Soundscape.effect('hover');});
+document.addEventListener('click',event=>{
+ if(event.target instanceof Element&&event.target.closest('#next, #continue, #restart, #share'))Soundscape.effect('advance');
+ else if(optionFrom(event.target))Soundscape.effect('select');
 },true);
 
 </script>
@@ -1318,7 +1773,7 @@ const VKIntegration = (() => {
     return request('/api/history', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: entry.id, mode: entry.mode, answers: entry.answers })
+      body: JSON.stringify({ id: entry.id, mode: entry.mode, answers: entry.answers, scenario: entry.scenario ?? 0 })
     });
   }
 
@@ -1393,7 +1848,10 @@ const vkIntegration = typeof VKIntegration === 'undefined'
   ? { isVKLaunch:false, saveHistory:() => Promise.resolve(), readHistory:() => Promise.resolve([]), share:() => Promise.resolve({}) }
   : VKIntegration;
 let language=I18n.getLanguage();
-let answers, stage, question, screen, mode = 'detailed', activeStages = I18n.stages('detailed',language);
+let answers, stage, question, screen, scenario=0, mode = 'detailed', activeStages = I18n.stages('detailed',language);
+const getStages=()=>isContextMode(mode)?scenarioStages(mode,scenario,language):I18n.stages(mode,language);
+const stageLabel=i=>isContextMode(mode)?activeStages[i].name:I18n.stageName(i,language);
+const explain=(i,a,r)=>isContextMode(mode)?contextExplanation(CARDS,i,a,r,scenario,language,I18n):I18n.explanation(i,a,r,mode,language);
 const t=value=>I18n.text(value,language);
 const cardName=index=>I18n.cardName(index,language);
 function applyShellLanguage() {
@@ -1408,7 +1866,7 @@ function applyShellLanguage() {
   document.getElementById('oracle').setAttribute('aria-label',t('Карта оракула'));
   document.getElementById('spread-preview').setAttribute('aria-label',t('Позиции расклада'));
   document.getElementById('footer-copy').textContent=t('Развлекательный расклад для саморефлексии');
-  document.getElementById('credits').textContent=t('Звук и авторы');
+  document.getElementById('credits').textContent=language==='en'?'Credits':'Авторы';
   document.getElementById('brand-tagline').textContent=document.getElementById('footer-copy').textContent;
   document.getElementById('credits-nav').textContent=document.getElementById('credits').textContent;
   document.getElementById('close').setAttribute('aria-label',t('Закрыть'));
@@ -1421,35 +1879,49 @@ function applyShellLanguage() {
 }
 function setLanguage(next) {
   language=I18n.setLanguage(next);
-  activeStages=I18n.stages(mode,language);
+  activeStages=getStages();
   applyShellLanguage();
   render(true);
 }
 function reset() {
-  answers = []; stage = 0; question = 0; screen = 'mode';
+  answers = []; stage = 0; question = 0; scenario=0; screen = 'mode';
   render(true);
 }
 function startReading(choice) {
-  mode = choice; activeStages = I18n.stages(mode,language);
-  answers = activeStages.map(() => []);
-  stage = 0; question = 0; screen = 'question'; render(true);
+  mode = choice; scenario=0;
+  if(isContextMode(mode)){screen='scenario';render(true);return;}
+  beginReading();
+}
+function beginReading(){
+  activeStages=getStages();
+  answers=activeStages.map(()=>[]);
+  stage=0;question=0;screen='question';render(true);
+}
+function renderScenario(){
+  panel.innerHTML='<span class="step-label">'+(language==='en'?'BEFORE YOU BEGIN':'ПЕРЕД НАЧАЛОМ')+'</span>'+
+    '<h2 tabindex="-1">'+(language==='en'?'Choose a situation':'Выбери ситуацию')+'</h2>'+
+    '<p class="hint">'+(language==='en'?'Choose one area to explore in this reading.':'Выбери одну сферу для этого расклада.')+'</p>'+
+    '<div class="options mode-options">'+SCENARIOS.slice(0,mode==='situational'?6:10).map((s,i)=>'<button class="option" data-scenario="'+i+'"><span class="option-text"><strong>'+s.name[language==='en'?1:0]+'</strong></span><span class="radio" aria-hidden="true"></span></button>').join('')+'</div>'+
+    '<div class="actions"><button class="back" id="scenario-back">'+t('← Назад')+'</button></div>';
+  panel.querySelectorAll('[data-scenario]').forEach(b=>b.onclick=()=>{scenario=Number(b.dataset.scenario);beginReading();});
+  document.getElementById('scenario-back').onclick=reset;
 }
 function pastResults(count) {
   const result = [];
-  for (let i=0; i<count; i++) result.push(selectCard(i,answers[i],result.map(r => r.index),mode));
+  for (let i=0; i<count; i++) result.push(selectCard(i,answers[i],result.map(r => r.index),mode,scenario));
   return result;
 }
 function readHistory() {
   try {
     const data = JSON.parse(localStorage.getItem(historyKey) || '[]');
-    return Array.isArray(data) ? data.filter(r => r && validAnswers(r.answers,r.mode || 'detailed') && typeof r.date === 'string').slice(0,20) : [];
+    return Array.isArray(data) ? data.filter(r => r && validAnswers(r.answers,r.mode || 'detailed',r.scenario ?? 0) && typeof r.date === 'string').slice(0,20) : [];
   } catch { return []; }
 }
 function saveHistory() {
-  if (!validAnswers(answers,mode)) return;
+  if (!validAnswers(answers,mode,scenario)) return;
   const entry = {
     id: globalThis.crypto?.randomUUID?.() || 'reading-' + Date.now() + '-' + Math.random().toString(36).slice(2,12),
-    answers: answers.map(stageAnswers => [...stageAnswers]), mode, date:new Date().toISOString()
+    answers: answers.map(stageAnswers => [...stageAnswers]), mode, scenario, date:new Date().toISOString()
   };
   try {
     localStorage.setItem(historyKey,JSON.stringify([entry, ...readHistory()].slice(0,20)));
@@ -1506,11 +1978,12 @@ function stageStrip() {
   ).join('') + '</div>';
 }
 function sidebar(index = null) {
+  art.classList.toggle('card-reveal',screen==='reveal');
   art.innerHTML = cardArt(index,language);
   document.getElementById('art-label').textContent = index === null ? t('КАРТА ОРАКУЛА') : t('АРКАН ·')+' '+CARDS[index].roman;
   const previous = pastResults(screen === 'final' ? 4 : stage);
   document.getElementById('spread-preview').innerHTML = STAGES.map((s,i) =>
-    '<div class="preview-slot"><span>'+(i+1)+'</span><div>'+I18n.stageName(i,language)+'<small>'+
+    '<div class="preview-slot"><span>'+(i+1)+'</span><div>'+stageLabel(i)+'<small>'+
     (previous[i] ? cardName(previous[i].index) : screen === 'reveal' && i === stage ? cardName(index) : t('Ещё закрыта'))+
     '</small></div></div>'
   ).join('');
@@ -1520,22 +1993,30 @@ function render(focus = false) {
   if (intro) intro.hidden = screen !== 'mode';
   panel.classList.remove('many-options');
   layout.classList.toggle('finished',screen === 'final');
+  layout.classList.toggle('revealing',screen === 'reveal');
   if (screen === 'mode') renderMode();
+  else if (screen === 'scenario') renderScenario();
   else if (screen === 'question') renderQuestion();
   else if (screen === 'reveal') renderReveal();
   else renderFinal();
-  if (focus) panel.querySelector('h2')?.focus();
+  if (focus) {
+    panel.querySelector('h2')?.focus({preventScroll:true});
+    if(typeof window!=='undefined') window.scrollTo(0,0);
+  }
 }
 function renderMode() {
+  art.classList.remove('card-reveal');
   art.innerHTML = cardArt(null,language);
   document.getElementById('art-label').textContent = t('КАРТА ОРАКУЛА');
   document.getElementById('spread-preview').innerHTML = STAGES.map((s,i) =>
-    '<div class="preview-slot"><span>'+(i+1)+'</span><div>'+I18n.stageName(i,language)+'<small>'+t('Ещё закрыта')+'</small></div></div>').join('');
+    '<div class="preview-slot"><span>'+(i+1)+'</span><div>'+stageLabel(i)+'<small>'+t('Ещё закрыта')+'</small></div></div>').join('');
   panel.innerHTML = '<div class="step-row"><span class="step-label">'+t('ПЕРЕД НАЧАЛОМ')+'</span></div>'+
-    '<h2 tabindex="-1">'+t('Выбери формат расклада')+'</h2><p class="hint">'+t('В обоих форматах ты откроешь четыре карты. Выбери глубину исследования.')+'</p>'+
+    '<h2 tabindex="-1">'+t('Выбери формат расклада')+'</h2><p class="hint">'+(language==='en'?'All four formats reveal four cards. Choose how deeply to explore.':'Во всех форматах ты откроешь четыре карты. Выбери глубину исследования.')+'</p>'+
     '<div class="options mode-options" role="group" aria-label="'+t('Формат расклада')+'">'+
     '<button class="option" data-mode="fast"><span class="option-text"><strong>'+t('Быстрый')+'</strong><small>'+t('15 вопросов · 4 Старших аркана из 22')+'</small></span><span class="radio" aria-hidden="true"></span></button>'+
-    '<button class="option" data-mode="detailed"><span class="option-text"><strong>'+t('Подробный')+'</strong><small>'+t('26 вопросов · карты из всей колоды')+'</small></span><span class="radio" aria-hidden="true"></span></button></div>';
+    '<button class="option" data-mode="detailed"><span class="option-text"><strong>'+(language==='en'?'In-depth':'Развёрнутый')+'</strong><small>'+(language==='en'?'26 questions · full deck':'26 вопросов · вся колода')+'</small></span><span class="radio" aria-hidden="true"></span></button>'+
+    '<button class="option" data-mode="situational"><span class="option-text"><strong>'+(language==='en'?'Situational':'Ситуативный')+'</strong><small>'+(language==='en'?'16 questions · choose a situation':'16 вопросов · выбор ситуации')+'</small></span><span class="radio" aria-hidden="true"></span></button>'+
+    '<button class="option" data-mode="advanced"><span class="option-text"><strong>'+(language==='en'?'Advanced':'Продвинутый')+'</strong><small>'+(language==='en'?'32 questions · all 78 cards':'32 вопроса · все 78 карт')+'</small></span><span class="radio" aria-hidden="true"></span></button></div>';
   panel.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => startReading(button.dataset.mode));
 }
 function renderQuestion() {
@@ -1573,10 +2054,10 @@ function renderQuestion() {
 function renderReveal() {
   const result = pastResults(stage+1)[stage], card = CARDS[result.index];
   sidebar(result.index);
-  panel.innerHTML = stageStrip()+'<span class="result-tag">'+t('КАРТА')+' '+(stage+1)+' '+t('ИЗ')+' 4 · '+I18n.stageName(stage,language).toUpperCase()+'</span>'+
-    '<h2 tabindex="-1" class="result-title">'+cardName(result.index)+'</h2><p class="hint">'+(card.kind === 'major' ? t('Старший аркан') : t('Младший аркан')+' · '+(language==='en'?ENGLISH.suitNames[card.suit]:SUITS[card.suit].label))+' · '+activeStages[stage].description+'</p>'+
-    '<div class="evidence"><h3>'+t('Почему эта карта')+'</h3><p class="result-copy">'+I18n.explanation(stage,answers[stage],result,mode,language)+'</p>'+
-    '<p class="hint">'+I18n.score(result.score,result.max,language)+'</p></div>'+
+  panel.innerHTML = stageStrip()+'<span class="result-tag">'+t('КАРТА')+' '+(stage+1)+' '+t('ИЗ')+' 4 · '+stageLabel(stage).toUpperCase()+'</span>'+
+    '<h2 tabindex="-1" class="result-title">'+cardName(result.index)+'</h2><div class="mobile-reveal-art">'+cardArt(result.index,language)+'</div><p class="hint">'+(card.kind === 'major' ? t('Старший аркан') : t('Младший аркан')+' · '+(language==='en'?ENGLISH.suitNames[card.suit]:SUITS[card.suit].label))+' · '+activeStages[stage].description+'</p>'+
+    '<div class="evidence"><h3>'+t('Почему эта карта')+'</h3><p class="result-copy">'+explain(stage,answers[stage],result)+'</p>'+
+    (isContextMode(mode)?'':'<p class="hint">'+I18n.score(result.score,result.max,language)+'</p>')+'</div>'+
     '<div class="actions"><button class="back" id="edit">'+t('← К ответам')+'</button><button class="primary" id="continue">'+
     (stage === 3 ? t('Собрать расклад') : t('Следующая карта'))+' <span>→</span></button></div>';
   document.getElementById('edit').onclick = () => { screen='question'; question=activeStages[stage].questions.length-1; render(true); };
@@ -1587,28 +2068,25 @@ function renderReveal() {
   };
 }
 function renderFinal() {
-  const results = makeSpread(answers,mode);
-  const meanings=results.map((r,i)=>I18n.cardMeaning(r.index,i,language));
-  const summary=language==='en'
-    ? 'Your core card is '+cardName(results[0].index)+': '+meanings[0]+'. Your resource is '+meanings[1].toLowerCase()+'. The shadow points to '+meanings[2].toLowerCase()+'. Your direction: '+meanings[3]+'.'
-    : 'Основа твоего расклада — '+cardName(results[0].index)+'. '+meanings[0]+'. Ресурс — '+meanings[1].toLowerCase()+'. В позиции тени — '+meanings[2].toLowerCase()+'. '+meanings[3]+'.';
+  const results = makeSpread(answers,mode,scenario);
+  const sections=conclusion(CARDS,results,answers,mode,scenario,language,I18n);
   panel.innerHTML = '<span class="result-tag">'+t('РАСКЛАД ЗАВЕРШЁН')+'</span><h2 tabindex="-1" class="result-title">'+t('Четыре твоих аркана')+'</h2>'+
     '<p class="hint">'+t('Нажми на карту, чтобы увидеть её связь с ответами.')+'</p><div class="spread-cards">'+
-    results.map((r,i) => '<button class="spread-card" data-card="'+i+'"><div class="mini-art">'+cardArt(r.index,language)+'</div><span class="card-index">0'+(i+1)+' · '+I18n.stageName(i,language)+'</span><strong>'+cardName(r.index)+'</strong></button>').join('')+
-    '</div><div class="evidence"><h3>'+t('Общая трактовка')+'</h3><p class="result-copy">'+summary+'</p></div>'+
+    results.map((r,i) => '<button class="spread-card" data-card="'+i+'"><div class="mini-art">'+cardArt(r.index,language)+'</div><span class="card-index">0'+(i+1)+' · '+stageLabel(i)+'</span><strong>'+cardName(r.index)+'</strong></button>').join('')+
+    '</div><div class="evidence"><h3>'+t('Общая трактовка')+'</h3><p class="hint">'+(isContextMode(mode)?SCENARIOS[scenario].name[language==='en'?1:0]:(language==='en'?'A symbolic reflection on the four cards.':'Символическая трактовка четырёх карт.'))+'</p>'+sections.map(([title,copy])=>'<h4>'+title+'</h4><p class="result-copy">'+copy+'</p>').join('')+'</div>'+
     '<div class="share-row"><button class="share-button" id="share">'+t('Поделиться раскладом')+' <span aria-hidden="true">↗</span></button></div>'+
     '<div class="actions"><button class="back" id="edit-all">'+t('← Изменить ответы')+'</button><button class="primary" id="restart">'+t('Новый расклад')+' <span>↻</span></button></div>';
   panel.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
     const i=Number(b.dataset.card), r=results[i], c=CARDS[r.index];
-    modalOpen(I18n.stageName(i,language)+' · '+cardName(r.index),'<div class="modal-card-art">'+cardArt(r.index,language)+'</div>'+
-      '<p class="modal-copy">'+I18n.explanation(i,answers[i],r,mode,language)+'</p>'+
-      '<p class="hint">'+I18n.score(r.score,r.max,language)+'</p>');
+    modalOpen(stageLabel(i)+' · '+cardName(r.index),'<div class="modal-card-art">'+cardArt(r.index,language)+'</div>'+
+      '<p class="modal-copy">'+explain(i,answers[i],r)+'</p>'+
+      (isContextMode(mode)?'':'<p class="hint">'+I18n.score(r.score,r.max,language)+'</p>'));
   });
   document.getElementById('edit-all').onclick = () => { stage=0; question=0; screen='question'; render(true); };
   document.getElementById('restart').onclick = reset;
   document.getElementById('share').onclick = async () => {
     const heading=language==='en'?'My reading in Gadalovo':'Мой расклад в Гадалово';
-    const shareText=heading+'\n'+results.map((r,i)=>I18n.stageName(i,language)+': '+cardName(r.index)).join('\n');
+    const shareText=heading+'\n'+results.map((r,i)=>stageLabel(i)+': '+cardName(r.index)).join('\n');
     try {
       const outcome=await vkIntegration.share(shareText);
       if (outcome?.shared) return;
@@ -1629,19 +2107,20 @@ document.getElementById('about').onclick = () => {
       ? 'In this version, readings are saved in this device’s browser when local storage is available. Sharing opens the VK post editor so you can review the text before publishing.'
       : 'В этой версии расклады сохраняются в браузере текущего устройства, если доступно локальное хранилище. Публикация результата открывает редактор записи, где можно проверить текст перед отправкой.';
   modalOpen(t('О раскладе'),
-    '<p class="modal-copy">'+t('В быстром формате 15 вопросов и четыре карты из 22 Старших арканов. В подробном формате 26 вопросов. Основа выбирается из Старших арканов, ресурс и тень — из Младших, направление — из всей колоды.')+'</p>'+
-    '<p class="modal-copy">'+t('В основе обычное совпадение даёт 2 балла, а любимая клавиша — 3. В быстром формате остальные вопросы дают по 1 баллу. В подробном формате вопросы 1, 2 и 5 каждого следующего этапа дают по 2 балла, остальные — по 1. При равенстве учитывается близость профилей, затем порядок карт. Уже выбранные карты исключаются.')+'</p>'+
-    '<p class="modal-copy">'+t('Это развлекательный тест для саморефлексии. Соответствия придуманы для игры и не являются научной оценкой личности или прогнозом.')+'</p>'+
-    (vkIntegration.isVKLaunch ? '<p class="modal-copy">'+historyCopy+'</p>' : ''));
+    (language==='en'
+      ? '<p class="modal-copy">Quick uses 15 questions and the Major Arcana. In-depth uses 26 questions and draws from the full deck. Situational uses 16 questions about one of six situations. Advanced uses 32 questions and offers ten situations.</p><p class="modal-copy">Situational draws Major Arcana for context and direction, and Minor Arcana for support and challenge. Advanced considers all 78 cards at each position. The game compares answers with authored profiles and never repeats a card within one spread.</p><p class="modal-copy">This is an entertainment experience for reflection. The profiles are not a scientific assessment or a prediction.</p>'
+      : '<p class="modal-copy">Быстрый формат включает 15 вопросов и Старшие арканы. Развёрнутый включает 26 вопросов и использует всю колоду. Ситуативный предлагает 16 вопросов об одной из шести ситуаций. В продвинутом формате 32 вопроса и десять ситуаций.</p><p class="modal-copy">В ситуативном раскладе контекст и направление определяют Старшие арканы, а опору и трудность — Младшие. В продвинутом формате для каждой позиции доступны все 78 карт. Игра сравнивает ответы с авторскими профилями и не повторяет карты в одном раскладе.</p><p class="modal-copy">Это развлекательный способ поразмышлять. Профили не служат научной оценкой личности или прогнозом.</p>')+
+    (vkIntegration.isVKLaunch ? '<p class="modal-copy">'+historyCopy+'</p>' : '')); 
 };
 const openCredits = () => {
   const volumes=Soundscape.getVolumes();
-  modalOpen(t('Звук и авторы'),
+  modalOpen(language==='en'?'Credits and audio settings':'Авторы и настройки звука',
     '<div class="audio-settings"><label>'+t('Музыка')+' <input type="range" min="0" max="100" value="'+Math.round(volumes.music*100)+'" data-volume="music"></label>'+
     '<label>'+t('Эффекты')+' <input type="range" min="0" max="100" value="'+Math.round(volumes.effects*100)+'" data-volume="effects"></label></div>'+
     '<div class="credit-plaque"><p><strong>'+t('Идея')+'</strong> · AlyoshNA<br><strong>'+t('Реализация и аранжировка')+'</strong> · OpenAI ChatGPT (Codex)</p>'+
     '<p><strong>'+t('Музыка')+'</strong> · “Moonlit Archive”, inspired by DURU-AI’s <a href="https://github.com/uncle-sheepsky/duru-ai-cc0-bgm/blob/main/src/duru-zoneout-1h/tracks/t11_nocturne.py" target="_blank" rel="noopener noreferrer">Warm Milk Nocturne</a>. '+t('Модальная ретро-аранжировка.')+' <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>'+
     '<p><strong>'+t('Наведение и выбор')+'</strong> · foleykit contributors, <a href="https://github.com/rudqlsdla/foleykit/blob/main/src/foleykit/packs/ui_glass.py" target="_blank" rel="noopener noreferrer">glass_hover and glass_select</a>. '+t('Адаптация синтеза.')+' <a href="https://github.com/rudqlsdla/foleykit/blob/main/LICENSE-SOUNDS.md" target="_blank" rel="noopener noreferrer">'+t('Звуки CC0')+'</a>, <a href="https://github.com/rudqlsdla/foleykit/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">'+t('код MIT')+'</a>.</p>'+
+    '<p><strong>'+(language==='en'?'Reading references':'Источники трактовок')+'</strong> · <a href="https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot/Part_3" target="_blank" rel="noopener noreferrer">A. E. Waite, The Pictorial Key to the Tarot</a>. '+(language==='en'?'The game uses original interpretations of traditional symbols.':'Игра использует авторские трактовки традиционных символов.')+' <a href="https://www.metmuseum.org/perspectives/tarot-2" target="_blank" rel="noopener noreferrer">The Met</a>.</p>'+
     '<details class="license-details"><summary>'+t('Уведомление MIT')+'</summary><pre>MIT License\n\nCopyright (c) 2026 foleykit contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre></details></div>');
   modalBody.querySelectorAll('[data-volume]').forEach(input => input.oninput = () => Soundscape.setVolume(input.dataset.volume,Number(input.value)/100));
 };
@@ -1649,12 +2128,12 @@ document.getElementById('credits').onclick = openCredits;
 document.getElementById('credits-nav').onclick = openCredits;
 function renderHistory(entries,notice='') {
   modalBody.innerHTML = (notice ? '<p class="hint">'+notice+'</p>' : '') + (entries.length ? entries.map((r,i) =>
-    '<div class="history-item"><div>'+makeSpread(r.answers,r.mode || 'detailed').map(x => cardName(x.index)).join(' · ')+
-    '<small>'+t(r.mode === 'fast' ? 'Быстрый' : 'Подробный')+' · '+(Number.isNaN(Date.parse(r.date)) ? t('Дата неизвестна') : new Date(r.date).toLocaleString(language==='en'?'en-GB':'ru-RU'))+'</small></div>'+
+    '<div class="history-item"><div>'+makeSpread(r.answers,r.mode || 'detailed',r.scenario ?? 0).map(x => cardName(x.index)).join(' · ')+
+    '<small>'+MODE_NAMES[r.mode || 'detailed'][language==='en'?1:0]+' · '+(Number.isNaN(Date.parse(r.date)) ? t('Дата неизвестна') : new Date(r.date).toLocaleString(language==='en'?'en-GB':'ru-RU'))+'</small></div>'+
     '<button data-history="'+i+'">'+t('Открыть')+'</button></div>').join('') : '<p class="modal-copy">'+t('Завершённые расклады появятся здесь. История хранится в этом браузере при наличии локального хранилища.')+'</p>');
   modalBody.querySelectorAll('[data-history]').forEach(b => b.onclick = () => {
     const entry=entries[Number(b.dataset.history)];
-    mode=entry.mode || 'detailed'; activeStages=stagesFor(mode);
+    mode=entry.mode || 'detailed'; scenario=entry.scenario ?? 0; activeStages=getStages();
     answers=entry.answers.map(a => [...a]); stage=3; screen='final'; modal.close(); render(true);
   });
 }
