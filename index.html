@@ -510,7 +510,7 @@ const STAGES = [
   { name:'Основа', description:'Какой образ ближе тебе сейчас', questions:[
     ['Как ты принимаешь важные решения?','Выбери то, что ближе тебе в большинстве случаев.',['Прислушиваюсь к ощущениям','Думаю о желаемом будущем','Взвешиваю факты','Проверяю на практике']],
     ['Как тебе приятнее отдыхать?','Представь свободный вечер.',['Погружаюсь в музыку или истории','Мечтаю и обсуждаю идеи','Провожу время в тишине','Занимаюсь чем-то увлекательным']],
-    ['Какая твоя любимая клавиша?','Выбери по ощущению. У каждой клавиши здесь свой символический образ.',['Пробел — простор и пауза','Enter — начать или подтвердить','Esc — выйти из ситуации','Tab — перейти дальше','Shift — изменить режим','Backspace — исправить и отпустить']],
+    ['Какая твоя любимая клавиша?','Выбери по ощущению. У каждой клавиши здесь свой символический образ.',['Пробел — простор и пауза','Ввод — начать или подтвердить','Выход — выйти из ситуации','Табуляция — перейти дальше','Смена регистра — изменить режим','Удаление назад — исправить и отпустить']],
     ['Что помогает тебе справляться с переменами?','На что ты обычно опираешься?',['Замечаю ощущения','Вижу новые возможности','Разбираюсь в причинах','Составляю план']],
     ['Что тебе ближе в общении?','Выбери то, что чаще проявляется в разговоре.',['Замечаю настроение других','Поддерживаю и вдохновляю','Слушаю и уточняю','Предлагаю решения']],
     ['Какое качество ты ценишь сейчас?','Можно выбрать то, к чему стремишься.',['Чуткость','Оптимизм','Мудрость','Смелость']],
@@ -632,11 +632,11 @@ const FAST_STAGES = [
         ]
       ],
       [
-        "Что хочется смягчить в себе?",
+        "Какую привычку хочется изменить?",
         "Речь о привычке, которую можно заметить.",
         [
-          "Самокритику",
-          "Жёсткость к себе",
+          "Привычку сомневаться в себе",
+          "Стремление всё контролировать",
           "Избегание неприятного",
           "Импульсивность"
         ]
@@ -715,8 +715,8 @@ const SCENARIOS = [
   {
     id:'change', name:['Перемены и переезд','Change and relocation'],
     rows:[
-      ['Что больше всего занимает тебя в переменах?|Первый шаг в новое|Прощание с привычным|Неизвестные условия|Повседневная устойчивость','What occupies you most during this change?|Taking the first step|Saying goodbye to the familiar|Unknown conditions|Everyday stability'],
-      ['Что помогло бы освоиться?|Попробовать новый маршрут|Найти знакомого человека рядом|Изучить новое место|Устроить привычный распорядок','What would help you settle in?|Try a new route|Find someone familiar nearby|Explore the new place|Establish a routine'],
+      ['Что больше всего занимает тебя в переменах?|Первый шаг в новое|Прощание с привычным|Неизвестные условия|Повседневная устойчивость','What concerns you most about this change?|Taking the first step|Saying goodbye to the familiar|Unknown conditions|Everyday stability'],
+      ['Что помогло бы освоиться?|Попробовать новый маршрут|Найти знакомого человека рядом|Изучить новое место|Выстроить привычный распорядок','What would help you settle in?|Try a new route|Find someone familiar nearby|Explore the new place|Establish a routine'],
       ['Что может остаться незамеченным?|Цена спешки|Чувство потери|Важная деталь условий|Расход времени и сил','What might go unnoticed?|The cost of rushing|A sense of loss|An important detail in the conditions|The time and energy involved'],
       ['Какой шаг стоит обдумать?|Сделать пробную поездку|Связаться с близким человеком|Проверить условия переезда|Составить список бытовых задач','Which step is worth considering?|Make a trial visit|Contact someone close to you|Check the conditions for the move|List the practical tasks']
     ],
@@ -738,7 +738,7 @@ const SCENARIOS = [
       ['Что труднее всего в этом выборе?|Решиться на действие|Учесть интересы близких|Сравнить последствия|Оценить доступные ресурсы','What is hardest about this choice?|Taking action|Considering the people close to you|Comparing consequences|Assessing available resources'],
       ['Что поможет прояснить выбор?|Проба обратимого шага|Разговор с теми, кого он касается|Список критериев|Проверка времени и средств','What would clarify the choice?|Trying a reversible step|Talking to those affected|A list of criteria|Checking time and resources'],
       ['Что может исказить оценку?|Желание решить немедленно|Страх кого-то разочаровать|Недостаток проверенных сведений|Недооценка затрат','What could distort the decision?|A desire to decide immediately|Fear of disappointing someone|A lack of verified information|Underestimating the cost'],
-      ['Какой шаг стоит сделать первым?|Проверить обратимый вариант|Обсудить влияние на близких|Сравнить варианты по критериям|Посчитать необходимые ресурсы','What might you do first?|Test a reversible option|Discuss the impact on others|Compare options against criteria|Count the resources needed']
+      ['Какой шаг стоит сделать первым?|Проверить обратимый вариант|Обсудить влияние на близких|Сравнить варианты по критериям|Оценить необходимые ресурсы','What might you do first?|Test a reversible option|Discuss the impact on others|Compare options against criteria|Estimate the resources needed']
     ],
     focus:[['Проверь один вариант небольшим обратимым шагом','Test one option with a small, reversible step'],['Обсуди последствия с человеком, которого касается выбор','Discuss the impact with someone affected by the choice'],['Сравни варианты по заранее выбранным критериям','Compare the options using criteria chosen in advance'],['Проверь, хватит ли времени и средств на каждый вариант','Check whether each option fits the available time and resources']]
   },
@@ -755,7 +755,7 @@ const SCENARIOS = [
 ].map(s=>({...s,rows:s.rows.map(pair=>pair.map(row=>row.split('|')))}));
 const EXTRA = [
   [
-    ['Что ты проверяешь первым в выбранной ситуации?|Возможность действовать|Реакцию других|Доступные сведения|Запас времени и сил|What next year could bring|What has worked before','What do you check first in this situation?|Whether you can act|How others might respond|The available information|Your time and energy|What next year could bring|What has worked before'],
+    ['Что ты проверяешь первым в выбранной ситуации?|Возможность действовать|Реакцию других|Доступные сведения|Запас времени и сил|Что может принести следующий год|Что помогало раньше','What do you check first in this situation?|Whether you can act|How others might respond|The available information|Your time and energy|What next year could bring|What has worked before'],
     ['Что чаще задаёт твой подход?|Инициатива|Взаимопонимание|Логика|Устойчивость','What most often guides your approach?|Initiative|Mutual understanding|Logic|Stability'],
     ['Если приходится менять план, что ты сохраняешь?|Цель действия|Контакт с людьми|Главный критерий|Рабочий распорядок','If you have to change the plan, what do you keep?|The aim|Contact with others|The main criterion|A workable routine'],
     ['Как выглядит достаточная ясность?|Можно сделать пробный шаг|Все услышаны|Известны ключевые факты|Понятна доступная нагрузка','What does enough clarity look like?|A trial step is possible|Everyone has been heard|The key facts are known|The manageable workload is clear']
@@ -824,7 +824,7 @@ function cardProfile(card,index){
 function rotation(stage,question,scenario,count){return (stage*2+question+scenario)%count;}
 function responseProfile(option){
  if(option<4)return [0,1,2,3].map(i=>i===option?3:0);
- return option===4?[2,0,2,0]:[0,2,0,2];
+ return option===4?[2,0,2,0]:[0,0,2,2];
 }
 function contextSignals(answers,stage,scenario,offset=0){
  return answers.reduce((sum,answer,q)=>{
@@ -1047,7 +1047,7 @@ const EXTRA_SCENARIOS=[
  {
   id:'budget',name:['Повседневный бюджет','Everyday budgeting'],
   rows:[
-   ['Что важнее прояснить в бюджете?|Отложить необязательную покупку|Обсудить общие расходы|Проверить записи о тратах|Оставить запас на обязательное','What is most useful to clarify in a budget?|Delay an optional purchase|Discuss shared expenses|Check spending records|Reserve funds for essentials'],
+   ['Какой шаг поможет разобраться с бюджетом?|Отложить необязательную покупку|Обсудить общие расходы|Проверить записи о тратах|Оставить запас на обязательное','Which step would help you understand your budget?|Delay an optional purchase|Discuss shared expenses|Check spending records|Reserve funds for essentials'],
    ['Что поможет разобраться с расходами?|Проверить одну покупку|Сверить общие договорённости|Собрать данные о тратах|Разделить расходы по неделям','What might clarify your spending?|Review one purchase|Check shared agreements|Gather spending records|Break expenses down by week'],
    ['Что легко недооценить?|Импульсивные покупки|Общие ожидания|Пропущенные платежи|Регулярные расходы','What is easy to underestimate?|Impulse purchases|Shared expectations|Missed payments|Recurring expenses'],
    ['Что можно сделать дальше?|Взять паузу перед покупкой|Обсудить общий платёж|Сверить выписку с записями|Отметить обязательные расходы','What could you do next?|Pause before a purchase|Discuss a shared payment|Compare a statement with your records|List essential expenses']
@@ -1210,6 +1210,10 @@ const fastData = typeof module !== 'undefined' && module.exports ? require('./fa
 const readingData = typeof module !== 'undefined' && module.exports ? require('./reading-data.js') : { isContextMode, scenarioStages, contextSelect };
 function stagesFor(mode = 'detailed', scenario = 0, language = 'ru') {
   if (readingData.isContextMode(mode)) return readingData.scenarioStages(mode,scenario,language);
+  if (language === 'en') {
+    const localization=typeof module !== 'undefined' && module.exports ? require('./i18n.js').I18n : I18n;
+    return localization.stages(mode,language);
+  }
   return mode === 'fast' ? fastData.FAST_STAGES : engineData.STAGES;
 }
 // Близость разных вариантов используется только при равных основных баллах.
@@ -1453,14 +1457,14 @@ const ENGLISH = {
   fastQuestions: [
     null,
     [
-      ['What helps you on a difficult day?','Choose the closest way for you.',['Listening to myself','Talking to someone close','Doing something practical','Resting and taking a breath']],
+      ['What helps you on a difficult day?','Choose the option closest to your experience.',['Listening to myself','Talking to someone close','Doing something practical','Resting and taking a breath']],
       ['Where do you find your strength?','Picture what helps you recover.',['In knowledge and quiet','In company and support','In movement and hands-on activity','In a calm, familiar routine']],
       ['What most often gives you confidence?','Choose what most often helps you feel grounded.',['Understanding what is happening','Feeling connected to people','A successful first step','Accepting what I cannot change']]
     ],
     [
       ['What do you find hardest?','There is no right answer.',['Managing doubt','Letting go of control','Not putting off a difficult task','Not reacting too quickly']],
       ['What tends to be your first response when tension rises?','Choose the familiar reaction that appears before you have time to think it through.',['I go over everything again and again','I try to organise everything','I avoid the conversation','I act too quickly']],
-      ['What would you like to soften in yourself?','Think of a habit you can notice.',['Self-criticism','Being hard on myself','Avoiding uncomfortable things','Impulsiveness']]
+      ['What habit would you like to change?','Think of a habit you can notice.',['Doubting myself','Trying to control everything','Avoiding uncomfortable things','Reacting impulsively']]
     ],
     [
       ['What would you like to spend time on?','Choose a focus for the near future.',['Learning and understanding','Making something of my own','Relationships with other people','Changing a habit']],
@@ -1695,7 +1699,7 @@ function localizedExplanation(stage,answers,result,mode='detailed',language=acti
   const tie=result.primaryTied>1
     ? result.tied>1?'Several cards share the same main and affinity scores, so deck order breaks the tie. ':'Several cards share the same main score, and profile affinity breaks the tie. '
     : '';
-  const pool=stage===0?'Major Arcana':stage===1||stage===2?'Minor Arcana':'full deck';
+  const pool=mode==='fast'||stage===0?'Major Arcana':stage===1||stage===2?'Minor Arcana':'full deck';
   const rank='Among the eligible '+pool+', '+cardName+' received the highest total profile-match score. ';
   const interpretation=stage===1?'The resource position points to “'+meaning+'”.'
     :stage===2?'The shadow position highlights a possible challenge: “'+meaning+'”.'
@@ -2133,7 +2137,7 @@ const vkIntegration = typeof VKIntegration === 'undefined'
   : VKIntegration;
 let language=I18n.getLanguage();
 let answers, stage, question, screen, scenario=0, mode = 'detailed', activeStages = I18n.stages('detailed',language);
-const getStages=()=>isContextMode(mode)?scenarioStages(mode,scenario,language):I18n.stages(mode,language);
+const getStages=()=>stagesFor(mode,scenario,language);
 const stageLabel=i=>isContextMode(mode)?activeStages[i].name:I18n.stageName(i,language);
 const explain=(i,a,r)=>isContextMode(mode)?contextExplanation(CARDS,i,a,r,scenario,language,I18n):I18n.explanation(i,a,r,mode,language);
 const t=value=>I18n.text(value,language);
@@ -2174,7 +2178,8 @@ function setLanguage(next) {
   render(true);
 }
 function reset() {
-  answers = []; stage = 0; question = 0; scenario=0; screen = 'mode';
+  answers = []; stage = 0; question = 0; scenario=0; mode='detailed';
+  activeStages=getStages(); screen = 'mode';
   render(true);
 }
 function startReading(choice) {
