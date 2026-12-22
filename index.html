@@ -321,6 +321,13 @@ html[data-appearance=illustrated] .primary{box-shadow:0 3px 14px #c28d4930}
  }
  html[data-game-frame=embedded] .viewer-scroll{max-height:min(470px,calc(100dvh - 130px))}
 }
+@media(max-width:620px){
+ .layout.revealing .oracle .inspect-card{display:none}
+}
+.share-row{gap:9px;flex-wrap:wrap}
+.share-button:disabled{opacity:.6;cursor:wait}
+.story-preview{display:block;width:min(100%,320px);height:auto;margin:12px auto;border-radius:12px}
+.story-download{display:block;text-align:center;text-decoration:none;margin-top:12px}
 
 </style>
   <meta name="gadalovo-history-api" content="disabled">
@@ -1968,43 +1975,150 @@ const VKIntegration = (() => {
     return parts.join(' | ').slice(0, 480);
   }
 
-  async function share(text) {
-    const url = appUrl();
-    let bridgeError;
-    if (isVKLaunch) {
-      try {
-        const bridge = await initialize();
-        if (bridge && (typeof bridge.supports !== 'function' || bridge.supports('VKWebAppShowWallPostBox'))) {
-          return { shared: true, result: await bridge.send('VKWebAppShowWallPostBox', { message: `${text}\n\n${url}` }) };
-        }
-        bridgeError = new Error('VK wall post sharing is unavailable on this platform');
-      } catch (error) {
-        if (error?.name === 'AbortError') throw error;
-        bridgeError = error;
-        console.warn('[Gadalovo] VK wall-post request was rejected', error);
-      }
-    }
-    if (navigator.share) {
-      try {
-        return { shared: true, result: await navigator.share({ title: 'Gadalovo', text, url: /^https?:$/.test(window.location.protocol) ? url : undefined }) };
-      } catch (error) {
-        if (error?.name === 'AbortError') throw error;
-      }
-    }
-    const shareText = /^https?:$/.test(window.location.protocol) ? `${text}\n\n${url}` : text;
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(shareText);
-        return { copied: true, bridgeUnavailable: Boolean(bridgeError), bridgeError: errorSummary(bridgeError) };
-      } catch (error) {
-        bridgeError ||= error;
-      }
-    }
-    return { copied: false, manualCopy: true, text: shareText, bridgeUnavailable: Boolean(bridgeError), bridgeError: errorSummary(bridgeError) };
+  function withTimeout(promise, milliseconds) {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          const error = new Error('VK story response timed out');
+          error.name = 'StoryTimeout';
+          reject(error);
+        }, milliseconds);
+      })
+    ]).finally(() => clearTimeout(timer));
   }
 
-  return { isVKLaunch, historyMode, ready, initialize, readHistory, saveHistory, share };
+  async function shareStory(png) {
+    if (!isVKLaunch) throw new Error('VK launch parameters are unavailable');
+    if (typeof png !== 'string' || !png.startsWith('data:image/png;base64,'))
+      throw new Error('A PNG data URL is required');
+    const bridge = await withTimeout(initialize(), 15000);
+    if (!bridge || (typeof bridge.supports === 'function' && !bridge.supports('VKWebAppShowStoryBox')))
+      throw new Error('VK story editor is unavailable');
+    const appId = parsedLaunch.get('vk_app_id');
+    return withTimeout(bridge.send('VKWebAppShowStoryBox', {
+      background_type: 'image',
+      blob: png,
+      locked: true,
+      attachment: { text: 'open', type: 'url', url: 'https://vk.com/app' + appId }
+    }), 20000);
+  }
+
+  return { isVKLaunch, historyMode, ready, initialize, readHistory, saveHistory, shareStory, errorSummary };
 })();
+
+</script>
+<script>
+// Render locally. No answers or artwork are uploaded by this module.
+const StoryCard = (() => {
+  const WIDTH = 1080, HEIGHT = 1920;
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      const timer = setTimeout(() => {
+        image.onload = image.onerror = null;
+        reject(new Error('Image loading timed out'));
+      }, 15000);
+      image.onload = () => { clearTimeout(timer); resolve(image); };
+      image.onerror = () => { clearTimeout(timer); reject(new Error('Image could not be loaded')); };
+      image.src = src;
+    });
+  }
+
+  function cover(ctx, image, x, y, w, h) {
+    const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+    const sw = w / scale, sh = h / scale;
+    ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2,
+      sw, sh, x, y, w, h);
+  }
+
+  function fitText(ctx, value, maxWidth, initial, minimum, family) {
+    let size = initial;
+    do {
+      ctx.font = size + 'px ' + family;
+      if (ctx.measureText(value).width <= maxWidth) break;
+      size--;
+    } while (size >= minimum);
+    if (size < minimum) {
+      ctx.font = minimum + 'px ' + family;
+      while (value.length && ctx.measureText(value + '…').width > maxWidth) value = value.slice(0, -1);
+      value += '…';
+    }
+    return value;
+  }
+
+  function wrap(ctx, value, width, maxLines) {
+    const words = String(value).trim().split(/\s+/);
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const candidate = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(candidate).width > width) {
+        lines.push(line);
+        line = word;
+      } else line = candidate;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+      lines.length = maxLines;
+      let last = lines[maxLines - 1];
+      while (last.length && ctx.measureText(last + '…').width > width) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + '…';
+    }
+    return lines;
+  }
+
+  async function render({ cards, title, summary, footer }) {
+    if (!Array.isArray(cards) || cards.length !== 4) throw new Error('Four cards are required');
+    const [frame, ...images] = await Promise.all([
+      loadImage('./assets/card-frame.svg'),
+      ...cards.map(card => loadImage('./assets/cards/' + card.asset + '.webp'))
+    ]);
+    const canvas = document.createElement('canvas');
+    canvas.width = WIDTH; canvas.height = HEIGHT;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas is unavailable');
+    const bg = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+    bg.addColorStop(0, '#332444'); bg.addColorStop(.55, '#21192e'); bg.addColorStop(1, '#110f1c');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.strokeStyle = '#b99161'; ctx.lineWidth = 3;
+    ctx.strokeRect(38, 38, WIDTH - 76, HEIGHT - 76);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#dfb87d'; ctx.font = '26px Georgia, serif';
+    ctx.fillText('✦  GADALOVO  ✦', WIDTH / 2, 94);
+    ctx.fillStyle = '#f6e8d5';
+    const heading = fitText(ctx, title, 900, 62, 38, 'Georgia, serif');
+    ctx.fillText(heading, WIDTH / 2, 170);
+    cards.forEach((card, i) => {
+      const x = i % 2 ? 555 : 85, y = i < 2 ? 255 : 920;
+      const w = 440, h = 610;
+      ctx.fillStyle = '#2c2138'; ctx.fillRect(x, y, w, h);
+      cover(ctx, images[i], x + w * .067, y + h * .11, w * .866, h * .78);
+      ctx.drawImage(frame, x, y, w, h);
+      ctx.fillStyle = '#f5d399';
+      const name = fitText(ctx, card.name.toUpperCase(), w * .72, 22, 14, 'Georgia, serif');
+      ctx.fillText(name, x + w / 2, y + h * .058);
+      ctx.fillStyle = '#e7c68e';
+      const label = fitText(ctx, card.position, w, 28, 19, 'Georgia, serif');
+      ctx.fillText(label, x + w / 2, y + h + 24);
+    });
+    ctx.fillStyle = '#f3e5d5'; ctx.font = '32px Georgia, serif';
+    wrap(ctx, summary, 850, 5).forEach((line, i) => ctx.fillText(line, WIDTH / 2, 1605 + i * 40));
+    ctx.fillStyle = '#c9a775'; ctx.font = '24px Georgia, serif';
+    ctx.fillText(footer, WIDTH / 2, 1850);
+    return canvas.toDataURL('image/png');
+  }
+
+  function download(dataUrl) {
+    const link = document.createElement('a');
+    link.href = dataUrl; link.download = 'gadalovo-reading.png';
+    document.body.appendChild(link); link.click(); link.remove();
+  }
+  return { render, download, fitText, wrap };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = StoryCard;
 
 </script>
 <script>
@@ -2108,45 +2222,6 @@ function modalOpen(title,html) {
   document.getElementById('modal-title').textContent = title;
   modalBody.innerHTML = html;
   if (!modal.open) modal.showModal();
-}
-function escapeShareDetail(value) {
-  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-function shareDiagnosticMarkup(diagnostic) {
-  if (!diagnostic) return '';
-  const label = language === 'en' ? 'VK technical response' : 'Технический ответ VK';
-  return '<details class="share-debug"><summary>'+label+'</summary><code>'+escapeShareDetail(diagnostic)+'</code></details>';
-}
-function showManualShare(text, diagnostic = '') {
-  const copyInstruction = language === 'en'
-    ? 'VK could not open the post composer. Copy the text below and paste it into your post.'
-    : 'ВК не открыл окно публикации. Скопируй текст ниже и вставь его в пост.';
-  const copyLabel = language === 'en' ? 'Copy text' : 'Скопировать текст';
-  const copiedLabel = language === 'en' ? 'Text copied. Paste it into your post.' : 'Текст скопирован. Вставь его в пост.';
-  const manualLabel = language === 'en'
-    ? 'Automatic copying is unavailable. Select the text above and copy it manually.'
-    : 'Автоматически скопировать не удалось. Выдели текст выше и скопируй вручную.';
-  const textLabel = language === 'en' ? 'Reading text' : 'Текст расклада';
-  modalOpen(t('Поделиться раскладом'),
-    '<p class="modal-copy">'+copyInstruction+'</p>'+ 
-    '<textarea class="share-fallback" id="share-fallback-text" readonly aria-label="'+textLabel+'"></textarea>'+ 
-    '<button class="primary share-fallback-copy" id="copy-share-fallback">'+copyLabel+'</button>'+ 
-    '<p class="hint" id="share-fallback-status" aria-live="polite"></p>'+shareDiagnosticMarkup(diagnostic));
-  const field = document.getElementById('share-fallback-text');
-  const status = document.getElementById('share-fallback-status');
-  field.value = text;
-  document.getElementById('copy-share-fallback').onclick = async () => {
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
-      await navigator.clipboard.writeText(text);
-      status.textContent = copiedLabel;
-    } catch {
-      field.focus();
-      field.select();
-      field.setSelectionRange(0,field.value.length);
-      status.textContent = manualLabel;
-    }
-  };
 }
 function stageStrip() {
   return '<div class="stage-strip">' + activeStages.map((s,i) =>
@@ -2262,7 +2337,9 @@ function renderFinal() {
     '<p class="hint">'+t('Нажми на карту, чтобы увидеть её связь с ответами.')+'</p><div class="spread-cards">'+
     results.map((r,i) => '<button class="spread-card" data-card="'+i+'"><div class="mini-art">'+cardArt(r.index,language)+'</div><span class="card-index">0'+(i+1)+' · '+stageLabel(i)+'</span><strong>'+cardName(r.index)+'</strong></button>').join('')+
     '</div><div class="evidence"><h3>'+t('Общая трактовка')+'</h3><p class="hint">'+(isContextMode(mode)?SCENARIOS[scenario].name[language==='en'?1:0]:(language==='en'?'A symbolic reflection on the four cards.':'Символическая трактовка четырёх карт.'))+'</p>'+sections.map(([title,copy])=>'<h4>'+title+'</h4><p class="result-copy">'+copy+'</p>').join('')+'</div>'+
-    '<div class="share-row"><button class="share-button" id="share">'+t('Поделиться раскладом')+' <span aria-hidden="true">↗</span></button></div>'+
+    '<div class="share-row"><button class="share-button" id="share-story">'+(language==='en'?'Share to a story':'Поделиться в истории')+'</button>'+
+    '<button class="share-button" id="preview-story">'+(language==='en'?'View / save image':'Посмотреть / сохранить картинку')+'</button></div>'+
+    '<p class="hint" id="story-status" role="status"></p>'+
     '<div class="actions"><button class="back" id="edit-all">'+t('← Изменить ответы')+'</button><button class="primary" id="restart">'+t('Новый расклад')+' <span>↻</span></button></div>';
   panel.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
     const i=Number(b.dataset.card), r=results[i], c=CARDS[r.index];
@@ -2272,28 +2349,57 @@ function renderFinal() {
   });
   document.getElementById('edit-all').onclick = () => { stage=0; question=0; screen='question'; render(true); };
   document.getElementById('restart').onclick = reset;
-  document.getElementById('share').onclick = async () => {
-    const heading=language==='en'?'My reading in Gadalovo':'Мой расклад в Гадалово';
-    const shareText=heading+'\n'+results.map((r,i)=>stageLabel(i)+': '+cardName(r.index)).join('\n');
+  const shareButton=document.getElementById('share-story');
+  const previewButton=document.getElementById('preview-story');
+  const status=document.getElementById('story-status');
+  const en=language==='en';
+  let imagePromise;
+  const getImage=()=>imagePromise ||= StoryCard.render({
+    cards:results.map((r,i)=>({asset:illustratedAssetKey(r.index),name:cardName(r.index),position:stageLabel(i)})),
+    title:en?'My tarot reading':'Мой расклад',
+    summary:I18n.cardMeaning(results[3].index,3,language),
+    footer:en?'Gadalovo · For reflection':'Гадалово · Для саморефлексии'
+  }).catch(error=>{imagePromise=null;throw error;});
+  const busy=value=>{shareButton.disabled=value;previewButton.disabled=value;};
+  function preview(png) {
+    modalOpen(en?'Reading image':'Картинка расклада',
+      '<p class="modal-copy">'+(en?'Save the image to share it manually. On a phone, you can also press and hold it.':'Сохрани картинку для ручной публикации. На телефоне её также можно удержать пальцем.')+'</p>'+
+      '<img id="story-preview-image" class="story-preview" alt="'+(en?'Reading image':'Картинка расклада')+'">'+
+      '<a class="primary story-download" id="story-download" download="gadalovo-reading.png">'+(en?'Save PNG':'Сохранить PNG')+'</a>');
+    document.getElementById('story-preview-image').src=png;
+    document.getElementById('story-download').href=png;
+  }
+  previewButton.onclick=async()=>{
+    busy(true);status.textContent=en?'Preparing image…':'Готовим картинку…';
+    try {const png=await getImage();status.textContent='';if(previewButton.isConnected!==false) preview(png);}
+    catch {status.textContent=en?'Could not prepare the image. Please try again.':'Не удалось подготовить картинку. Попробуй ещё раз.';}
+    finally {busy(false);}
+  };
+  shareButton.onclick=async()=>{
+    busy(true);status.textContent=en?'Preparing image…':'Готовим картинку…';
+    let png;
     try {
-      const outcome=await vkIntegration.share(shareText);
-      if (outcome?.shared) return;
-      if (outcome?.copied) {
-        modalOpen(t('Поделиться раскладом'),'<p class="modal-copy">'+t('Текст расклада скопирован. Его можно вставить в публикацию.')+'</p>'+shareDiagnosticMarkup(outcome?.bridgeError || ''));
-      } else {
-        showManualShare(outcome?.text || shareText, outcome?.bridgeError || '');
-      }
-    } catch (error) {
-      if (error?.name==='AbortError') return;
-      showManualShare(shareText, error?.message || '');
-    }
-  };}
+      png=await getImage();
+      if(shareButton.isConnected===false)return;
+      if(!vkIntegration.isVKLaunch){status.textContent='';preview(png);return;}
+      status.textContent=en?'Opening VK story editor…':'Открываем редактор историй VK…';
+      await vkIntegration.shareStory(png);
+      status.textContent='';
+    } catch(error) {
+      status.textContent=error?.name==='StoryTimeout'
+        ?(en?'VK did not respond. If the editor is closed, you can save the image.':'VK не ответил. Если редактор закрыт, картинку можно сохранить.')
+        :(en?'VK could not open the editor. You can save the image instead.':'Не удалось открыть редактор VK. Картинку можно сохранить.');
+      if(!png)status.textContent=en?'Could not prepare the image. Please try again.':'Не удалось подготовить картинку. Попробуй ещё раз.';
+      else if(error?.name!=='StoryTimeout' && shareButton.isConnected!==false)preview(png);
+    } finally {busy(false);}
+  };
+}
 document.getElementById('about').onclick = () => {
   const historyCopy = vkIntegration.historyMode === 'server'
-    ? t('В VK завершённые расклады сохраняются в истории, привязанной к вашему аккаунту. Публикация результата открывает редактор записи, где можно проверить текст перед отправкой.')
+    ? (language==='en'?'In VK, completed readings are saved to the history linked to your account. Share to a story opens the VK story editor when available. You can also save the image.':'В VK завершённые расклады сохраняются в истории, привязанной к вашему аккаунту. Кнопка «Поделиться в истории» открывает редактор историй VK, если он доступен. Картинку также можно сохранить.')
     : language === 'en'
-      ? 'In this version, readings are saved in this device’s browser when local storage is available. Sharing opens the VK post editor so you can review the text before publishing.'
-      : 'В этой версии расклады сохраняются в браузере текущего устройства, если доступно локальное хранилище. Публикация результата открывает редактор записи, где можно проверить текст перед отправкой.';
+      ? 'In this version, readings are saved in this device’s browser when local storage is available. Share to a story opens the VK story editor when available. You can also save the image.'
+      : 'В этой версии расклады сохраняются в браузере текущего устройства, если доступно локальное хранилище. Кнопка «Поделиться в истории» открывает редактор историй VK, если он доступен. Картинку также можно сохранить.';
   modalOpen(t('О раскладе'),
     (language==='en'
       ? '<p class="modal-copy">Quick uses 15 questions and the Major Arcana. In-depth uses 26 questions and draws from the full deck. Situational uses 16 questions about one of six situations. Advanced uses 32 questions and offers ten situations.</p><p class="modal-copy">Situational draws Major Arcana for context and direction, and Minor Arcana for support and challenge. Advanced considers all 78 cards at each position. The game compares answers with authored profiles and never repeats a card within one spread.</p><p class="modal-copy">This is an entertainment experience for reflection. The profiles are not a scientific assessment or a prediction.</p>'
