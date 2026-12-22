@@ -2395,7 +2395,7 @@ function renderFinal() {
         ?(en?'VK did not respond. If the editor is closed, you can save the image.':'VK не ответил. Если редактор закрыт, картинку можно сохранить.')
         :(en?'VK could not open the editor. You can save the image instead.':'Не удалось открыть редактор VK. Картинку можно сохранить.');
       if(!png)status.textContent=en?'Could not prepare the image. Please try again.':'Не удалось подготовить картинку. Попробуй ещё раз.';
-      else if(error?.name!=='StoryTimeout' && shareButton.isConnected!==false)preview(png);
+        else if(shareButton.isConnected!==false)preview(png);
     } finally {busy(false);}
   };
 }
